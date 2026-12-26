@@ -122,6 +122,52 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "slug", "name", "category", "description", "platform", "status", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "FeedSource": {
+      "title": "FeedSource",
+      "description": "Official partner feed configuration (JSON API or RSS/Atom XML) managed strictly by admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "feedUrl": { "type": "string", "maxLength": 500 },
+        "format": { "type": "string", "enum": ["auto", "json", "rss"] },
+        "defaultCategory": { "type": "string", "enum": ["realestate", "cars", "electronics", "services", "products"] },
+        "defaultType": { "type": "string", "enum": ["auto", "sale", "rent", "service"] },
+        "defaultCity": { "type": "string", "maxLength": 80 },
+        "autoPublish": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "lastSyncedAt": { "type": "string", "format": "date-time" },
+        "lastSyncSummary": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "feedUrl", "format", "defaultCategory", "defaultType", "autoPublish", "active", "createdAt", "updatedAt"]
+    },
+    "Listing": {
+      "title": "Listing",
+      "description": "Product, real estate, vehicle, or service listing synced from an official feed or added by admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "feedId": { "type": "string", "maxLength": 100 },
+        "externalId": { "type": "string", "maxLength": 128 },
+        "sourceName": { "type": "string", "maxLength": 120 },
+        "externalUrl": { "type": "string", "maxLength": 500 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "category": { "type": "string", "enum": ["realestate", "cars", "electronics", "services", "products"] },
+        "listingType": { "type": "string", "enum": ["sale", "rent", "service"] },
+        "city": { "type": "string", "maxLength": 80 },
+        "price": { "type": "number" },
+        "currency": { "type": "string", "enum": ["SDG", "USD"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sourceName", "title", "category", "listingType", "city", "currency", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -148,6 +194,14 @@
     "/apps/{appId}": {
       "schema": { "$ref": "#/entities/AppEntry" },
       "description": "Curated best apps list."
+    },
+    "/feedSources/{feedId}": {
+      "schema": { "$ref": "#/entities/FeedSource" },
+      "description": "Private admin-only official partner feed configurations."
+    },
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/Listing" },
+      "description": "Sudan buy/rent/service listings gated by draft/published status."
     }
   }
 }

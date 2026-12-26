@@ -1,24 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, Smartphone, X } from 'lucide-react';
-import { useCompare } from '../context/CompareContext';
+import { Compass, Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
-  { to: '/brands', label: 'التصنيفات' },
-  { to: '/compare', label: 'المقارنة' },
-  { to: '/reviews', label: 'المراجعات' },
-  { to: '/apps', label: 'التطبيقات' },
-  { to: '/articles', label: 'المقالات' },
+  { to: '/listings', label: 'كل الإعلانات' },
+  { to: '/listings?category=realestate', label: 'عقارات' },
+  { to: '/listings?category=cars', label: 'سيارات' },
+  { to: '/listings?category=electronics', label: 'إلكترونيات' },
+  { to: '/listings?category=services', label: 'خدمات' },
 ];
 
 export function Header() {
   const location = useLocation();
-  const { compareIds } = useCompare();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     setMenuOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -34,6 +32,8 @@ export function Header() {
     };
   }, [menuOpen]);
 
+  const currentFull = `${location.pathname}${location.search}`;
+
   return (
     <>
       <header className="bg-white border-b border-[#E2E8F0] sticky top-0 z-40">
@@ -45,7 +45,7 @@ export function Header() {
             aria-label="سدنويا — الرئيسية"
           >
             <span className="w-8 h-8 rounded bg-[#0B3B60] text-white inline-flex items-center justify-center">
-              <Smartphone className="w-4 h-4" />
+              <Compass className="w-4 h-4" />
             </span>
             <span>سدنويا</span>
           </Link>
@@ -56,10 +56,7 @@ export function Header() {
             className="hidden md:flex items-center gap-6 text-[15px] font-medium text-[#475569]"
           >
             {NAV_LINKS.map((item) => {
-              const active =
-                location.pathname === item.to ||
-                (item.to !== '/' && location.pathname.startsWith(item.to));
-              const isCompare = item.to === '/compare' && compareIds.length > 0;
+              const active = currentFull === item.to;
               return (
                 <Link
                   key={item.to}
@@ -72,11 +69,6 @@ export function Header() {
                   }`}
                 >
                   {item.label}
-                  {isCompare ? (
-                    <span className="mr-1 text-xs text-[#0B3B60] tabular-nums font-bold">
-                      ({compareIds.length})
-                    </span>
-                  ) : null}
                 </Link>
               );
             })}
@@ -85,10 +77,10 @@ export function Header() {
           {/* Left action button + mobile toggle */}
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              to="/recommend"
+              to="/listings?type=rent"
               className="hidden md:inline-flex btn-primary px-5 py-2 text-sm font-bold whitespace-nowrap"
             >
-              رشّح لي هاتفاً
+              إعلانات الإيجار
             </Link>
             <button
               type="button"
@@ -139,24 +131,18 @@ export function Header() {
                 الرئيسية
               </Link>
               {NAV_LINKS.map((item) => {
-                const active = location.pathname.startsWith(item.to);
-                const isCompare = item.to === '/compare' && compareIds.length > 0;
+                const active = currentFull === item.to;
                 return (
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`px-3 py-2.5 rounded text-base font-medium flex items-center justify-between ${
+                    className={`px-3 py-2.5 rounded text-base font-medium ${
                       active
                         ? 'bg-[#0B3B60] text-white font-bold'
                         : 'text-[#334155] hover:bg-[#F4F6F9]'
                     }`}
                   >
-                    <span>{item.label}</span>
-                    {isCompare ? (
-                      <span className="text-xs font-bold tabular-nums">
-                        {compareIds.length}/3
-                      </span>
-                    ) : null}
+                    {item.label}
                   </Link>
                 );
               })}
@@ -176,10 +162,10 @@ export function Header() {
 
             <div className="mt-auto pt-3">
               <Link
-                to="/recommend"
+                to="/listings?type=rent"
                 className="w-full btn-primary py-3 px-4 font-bold text-sm"
               >
-                رشّح لي هاتفاً
+                إعلانات الإيجار
               </Link>
             </div>
           </aside>

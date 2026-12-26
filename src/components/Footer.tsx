@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Smartphone } from 'lucide-react';
+import { Compass } from 'lucide-react';
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -11,34 +11,31 @@ export function Footer() {
           <div className="flex flex-col gap-3">
             <Link to="/" className="inline-flex items-center gap-2 text-xl font-bold text-white">
               <span className="w-8 h-8 rounded bg-[#F29C1F] text-[#0B3B60] inline-flex items-center justify-center">
-                <Smartphone className="w-4 h-4" />
+                <Compass className="w-4 h-4" />
               </span>
               <span>سدنويا</span>
             </Link>
             <p className="text-sm text-white/80 leading-relaxed max-w-xs">
-              دليل سوداني خفيف ومجاني لمقارنة الهواتف الذكية ومعرفة المواصفات والأسعار التقريبية بالجنيه السوداني.
+              منصة سودانية خفيفة ومجانية لعرض إعلانات البيع والإيجار والخدمات مصنّفة حسب المدينة والسعر من مصادر التغذية الرسمية.
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-bold text-[#F29C1F] mb-1">روابط سريعة</h3>
-            <Link to="/brands" className="text-sm text-white/85 hover:text-white">
-              التصنيفات والشركات
+            <h3 className="text-sm font-bold text-[#F29C1F] mb-1">الأقسام</h3>
+            <Link to="/listings" className="text-sm text-white/85 hover:text-white">
+              كل الإعلانات
             </Link>
-            <Link to="/compare" className="text-sm text-white/85 hover:text-white">
-              مقارنة الهواتف
+            <Link to="/listings?category=realestate" className="text-sm text-white/85 hover:text-white">
+              عقارات
             </Link>
-            <Link to="/recommend" className="text-sm text-white/85 hover:text-white">
-              رشّح لي هاتفاً
+            <Link to="/listings?category=cars" className="text-sm text-white/85 hover:text-white">
+              سيارات
             </Link>
-            <Link to="/reviews" className="text-sm text-white/85 hover:text-white">
-              المراجعات
+            <Link to="/listings?category=electronics" className="text-sm text-white/85 hover:text-white">
+              هواتف وإلكترونيات
             </Link>
-            <Link to="/apps" className="text-sm text-white/85 hover:text-white">
-              التطبيقات
-            </Link>
-            <Link to="/articles" className="text-sm text-white/85 hover:text-white">
-              المقالات
+            <Link to="/listings?category=services" className="text-sm text-white/85 hover:text-white">
+              خدمات
             </Link>
           </div>
 
@@ -57,7 +54,7 @@ export function Footer() {
         </div>
 
         <div className="pt-5 text-center sm:text-right text-xs text-white/75 tabular-nums">
-          © {year} سدنويا — دليل معلوماتي
+          © {year} سدنويا — دليل إعلانات وخدمات السودان
         </div>
       </div>
     </footer>

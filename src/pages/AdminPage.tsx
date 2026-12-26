@@ -1,34 +1,23 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Database, LogOut, Mail, ShieldCheck, Smartphone } from 'lucide-react';
+import { LogOut, Mail, ShieldCheck, Smartphone } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
 import { useAuth } from '../context/AuthContext';
-import { useCatalog } from '../context/CatalogContext';
+import { defaultSettings, fetchPublicSettings } from '../lib/firestoreService';
 import {
-  defaultSettings,
-  fetchAllAppsAdmin,
-  fetchAllArticlesAdmin,
-  fetchAllPhonesAdmin,
-  fetchBrands,
-  fetchPublicSettings,
-  seedInitialCatalog,
-} from '../lib/firestoreService';
-import type { AppEntry, Article, Brand, Phone, SiteSettings } from '../types';
-import { AdminAppsTab } from './admin/AdminAppsTab';
-import { AdminArticlesTab } from './admin/AdminArticlesTab';
-import { AdminBrandsTab } from './admin/AdminBrandsTab';
-import { AdminPhonesTab } from './admin/AdminPhonesTab';
-import { AdminPricingTab } from './admin/AdminPricingTab';
+  fetchAllListingsAdmin,
+  fetchFeedSourcesAdmin,
+} from '../lib/listingsFirestoreService';
+import type { FeedSource, Listing, SiteSettings } from '../types';
+import { AdminFeedsTab } from './admin/AdminFeedsTab';
+import { AdminListingsTab } from './admin/AdminListingsTab';
 import { AdminSettingsTab } from './admin/AdminSettingsTab';
 
-type AdminTab = 'phones' | 'pricing' | 'brands' | 'articles' | 'apps' | 'settings';
+type AdminTab = 'feeds' | 'listings' | 'settings';
 type LoginMethod = 'google' | 'email' | 'phone';
 
 const TABS: { id: AdminTab; label: string }[] = [
-  { id: 'phones', label: 'الهواتف' },
-  { id: 'pricing', label: 'الأسعار والصرف' },
-  { id: 'brands', label: 'الشركات' },
-  { id: 'articles', label: 'المقالات والمراجعات' },
-  { id: 'apps', label: 'التطبيقات' },
+  { id: 'feeds', label: 'مصادر التغذية الرسمية' },
+  { id: 'listings', label: 'الإعلانات والخدمات' },
   { id: 'settings', label: 'الإعدادات' },
 ];
 
@@ -50,9 +39,7 @@ export function AdminPage() {
     resetPhoneFlow,
     signOutAdmin,
   } = useAuth();
-  const { refreshPublicCatalog } = useCatalog();
-
-  const [tab, setTab] = useState<AdminTab>('phones');
+  const [tab, setTab] = useState<AdminTab>('feeds');
   const [loginMethod, setLoginMethod] = useState<LoginMethod>('google');
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
@@ -60,12 +47,9 @@ export function AdminPage() {
   const [otpInput, setOtpInput] = useState('');
   const [submittingAuth, setSubmittingAuth] = useState(false);
   const [settings, setSettings] = useState<SiteSettings>(defaultSettings());
-  const [brands, setBrands] = useState<Brand[]>([]);
-  const [phones, setPhones] = useState<Phone[]>([]);
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [apps, setApps] = useState<AppEntry[]>([]);
+  const [feeds, setFeeds] = useState<FeedSource[]>([]);
+  const [listings, setListings] = useState<Listing[]>([]);
   const [loadingData, setLoadingData] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [notice, setNotice] = useState('');
 
   const notify = (msg: string) => {
@@ -77,31 +61,20 @@ export function AdminPage() {
     if (!isAdmin) return;
     setLoadingData(true);
     try {
-      const [s, b, p, a, ap] = await Promise.all([
+      const [s, f, l] = await Promise.all([
         fetchPublicSettings(),
-        fetchBrands(),
-        fetchAllPhonesAdmin(),
-        fetchAllArticlesAdmin(),
-        fetchAllAppsAdmin(),
+        fetchFeedSourcesAdmin(),
+        fetchAllListingsAdmin(),
       ]);
       setSettings(s);
-      setBrands(b);
-      setPhones(
-        p.sort((x, y) => {
-          const orderDiff = x.featuredOrder - y.featuredOrder;
-          if (orderDiff !== 0) return orderDiff;
-          return x.name.localeCompare(y.name);
-        }),
-      );
-      setArticles(a);
-      setApps(ap);
-      await refreshPublicCatalog();
+      setFeeds(f);
+      setListings(l);
     } catch (error) {
       notify(error instanceof Error ? error.message : 'تعذر تحميل بيانات الإدارة.');
     } finally {
       setLoadingData(false);
     }
-  }, [isAdmin, refreshPublicCatalog]);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (authReady && isAdmin) {
@@ -144,21 +117,6 @@ export function AdminPage() {
       await confirmPhoneCode(otpInput);
     } finally {
       setSubmittingAuth(false);
-    }
-  };
-
-  const handleSeed = async () => {
-    setSeeding(true);
-    try {
-      const res = await seedInitialCatalog();
-      await loadAdminData();
-      notify(
-        `تم تجهيز القائمة الأولية: ${res.brandsAdded} شركة جديدة و${res.phonesAdded} هاتف مسودة (دون أي مواصفات أو أسعار مخترعة).`,
-      );
-    } catch (error) {
-      notify(error instanceof Error ? error.message : 'تعذر تجهيز القائمة الأولية.');
-    } finally {
-      setSeeding(false);
     }
   };
 
@@ -419,21 +377,6 @@ export function AdminPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                {phones.length < 20 || brands.length < 7 ? (
-                  <button
-                    type="button"
-                    onClick={() => void handleSeed()}
-                    disabled={seeding}
-                    className="btn-amber px-4 py-2 text-sm font-bold gap-2 cursor-pointer disabled:opacity-50"
-                  >
-                    <Database className="w-4 h-4" />
-                    <span>
-                      {seeding
-                        ? 'جارٍ التجهيز...'
-                        : 'تجهيز 7 شركات و20 مسودة هاتف'}
-                    </span>
-                  </button>
-                ) : null}
                 <button
                   type="button"
                   onClick={() => void signOutAdmin()}
@@ -458,27 +401,27 @@ export function AdminPage() {
             {/* Summary KPIs */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="surface-muted p-4">
-                <p className="text-xs text-[#5B6B7F]">الهواتف المنشورة</p>
+                <p className="text-xs text-[#5B6B7F]">الإعلانات المنشورة</p>
                 <p className="text-2xl font-bold text-[#0B3B60] tabular-nums mt-1">
-                  {phones.filter((p) => p.status === 'published').length}
+                  {listings.filter((l) => l.status === 'published').length}
                 </p>
               </div>
               <div className="surface-muted p-4">
                 <p className="text-xs text-[#5B6B7F]">المسودات</p>
                 <p className="text-2xl font-bold text-[#1E293B] tabular-nums mt-1">
-                  {phones.filter((p) => p.status === 'draft').length}
+                  {listings.filter((l) => l.status === 'draft').length}
                 </p>
               </div>
               <div className="surface-muted p-4">
-                <p className="text-xs text-[#5B6B7F]">الشركات</p>
-                <p className="text-2xl font-bold text-[#1E293B] tabular-nums mt-1">
-                  {brands.length}
+                <p className="text-xs text-[#5B6B7F]">المصادر النشطة</p>
+                <p className="text-2xl font-bold text-[#0B3B60] tabular-nums mt-1">
+                  {feeds.filter((f) => f.active).length}
                 </p>
               </div>
               <div className="surface-muted p-4">
-                <p className="text-xs text-[#5B6B7F]">المقالات والمراجعات</p>
+                <p className="text-xs text-[#5B6B7F]">إجمالي المصادر</p>
                 <p className="text-2xl font-bold text-[#1E293B] tabular-nums mt-1">
-                  {articles.length}
+                  {feeds.length}
                 </p>
               </div>
             </div>
@@ -504,32 +447,19 @@ export function AdminPage() {
               <div className="card-flat p-8 text-center text-sm text-[#5B6B7F]">
                 جارٍ تحميل بيانات لوحة الإدارة...
               </div>
-            ) : tab === 'phones' ? (
-              <AdminPhonesTab
-                phones={phones}
-                brands={brands}
-                exchangeRate={settings.exchangeRate}
+            ) : tab === 'feeds' ? (
+              <AdminFeedsTab
+                feeds={feeds}
+                listings={listings}
                 onChanged={loadAdminData}
                 onNotify={notify}
               />
-            ) : tab === 'pricing' ? (
-              <AdminPricingTab
-                phones={phones}
-                settings={settings}
+            ) : tab === 'listings' ? (
+              <AdminListingsTab
+                listings={listings}
                 onChanged={loadAdminData}
                 onNotify={notify}
               />
-            ) : tab === 'brands' ? (
-              <AdminBrandsTab brands={brands} onChanged={loadAdminData} onNotify={notify} />
-            ) : tab === 'articles' ? (
-              <AdminArticlesTab
-                articles={articles}
-                phones={phones}
-                onChanged={loadAdminData}
-                onNotify={notify}
-              />
-            ) : tab === 'apps' ? (
-              <AdminAppsTab apps={apps} onChanged={loadAdminData} onNotify={notify} />
             ) : (
               <AdminSettingsTab settings={settings} onChanged={loadAdminData} onNotify={notify} />
             )}

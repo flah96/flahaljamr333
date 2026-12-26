@@ -117,6 +117,49 @@ export interface AppEntry {
   updatedAt: Timestamp | null;
 }
 
+/* Official partner feed integration & Sudan buy/rent/services listings */
+export type ListingCategory = 'realestate' | 'cars' | 'electronics' | 'services' | 'products';
+export type ListingType = 'sale' | 'rent' | 'service';
+export type ListingCurrency = 'SDG' | 'USD';
+export type FeedFormat = 'auto' | 'json' | 'rss';
+export type FeedDefaultType = 'auto' | ListingType;
+
+export interface FeedSource {
+  id: string;
+  name: string;
+  feedUrl: string;
+  format: FeedFormat;
+  defaultCategory: ListingCategory;
+  defaultType: FeedDefaultType;
+  defaultCity: string;
+  autoPublish: boolean;
+  active: boolean;
+  lastSyncedAt: Timestamp | null;
+  lastSyncSummary: string;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface Listing {
+  id: string;
+  feedId: string;
+  externalId: string;
+  sourceName: string;
+  externalUrl: string;
+  title: string;
+  description: string;
+  category: ListingCategory;
+  listingType: ListingType;
+  city: string;
+  price: number | null;
+  currency: ListingCurrency;
+  imageUrl: string;
+  status: ContentStatus;
+  publishedAt: Timestamp | null;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
 /* Extension points for future commerce and direct contact modules */
 export interface FutureCommerceExtension {
   inStock?: boolean;

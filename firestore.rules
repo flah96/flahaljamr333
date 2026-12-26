@@ -223,6 +223,61 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidFeedSource(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'feedUrl', 'format', 'defaultCategory',
+          'defaultType', 'autoPublish', 'active', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'feedUrl', 'format', 'defaultCategory', 'defaultType',
+          'defaultCity', 'autoPublish', 'active', 'lastSyncedAt', 'lastSyncSummary',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.feedUrl is string && data.feedUrl.size() <= 500 && (data.feedUrl == '' || data.feedUrl.matches('^https://.+'))
+        && data.format in ['auto', 'json', 'rss']
+        && data.defaultCategory in ['realestate', 'cars', 'electronics', 'services', 'products']
+        && data.defaultType in ['auto', 'sale', 'rent', 'service']
+        && isOptionalString(data, 'defaultCity', 80)
+        && data.autoPublish is bool
+        && data.active is bool
+        && (!('lastSyncedAt' in data) || data.lastSyncedAt == null || data.lastSyncedAt is timestamp)
+        && isOptionalString(data, 'lastSyncSummary', 240)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidListing(data) {
+      return data.keys().hasAll([
+          'id', 'sourceName', 'title', 'category', 'listingType',
+          'city', 'currency', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'feedId', 'externalId', 'sourceName', 'externalUrl',
+          'title', 'description', 'category', 'listingType', 'city',
+          'price', 'currency', 'imageUrl', 'status', 'publishedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isOptionalString(data, 'feedId', 100)
+        && isOptionalString(data, 'externalId', 128)
+        && data.sourceName is string && data.sourceName.size() >= 1 && data.sourceName.size() <= 120
+        && (!('externalUrl' in data) || isSafeUrl(data.externalUrl))
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isOptionalString(data, 'description', 3000)
+        && data.category in ['realestate', 'cars', 'electronics', 'services', 'products']
+        && data.listingType in ['sale', 'rent', 'service']
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 80
+        && isOptionalNumber(data, 'price', 0, 100000000000)
+        && data.currency in ['SDG', 'USD']
+        && (!('imageUrl' in data) || isSafeUrl(data.imageUrl))
+        && data.status in ['draft', 'published']
+        && (!('publishedAt' in data) || data.publishedAt == null || data.publishedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Site settings (only /settings/public is readable publicly)
     match /settings/{settingId} {
       allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
@@ -360,6 +415,54 @@ service cloud.firestore {
           'officialUrl', 'platform', 'status', 'sortOrder', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(appId);
+    }
+
+    // Official partner feed sources (admin-only to protect private feed URLs)
+    match /feedSources/{feedId} {
+      allow get: if isAdmin() && isValidId(feedId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(feedId)
+        && isValidFeedSource(incoming())
+        && incoming().id == feedId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(feedId)
+        && isValidFeedSource(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'feedUrl', 'format', 'defaultCategory', 'defaultType',
+          'defaultCity', 'autoPublish', 'active', 'lastSyncedAt',
+          'lastSyncSummary', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(feedId);
+    }
+
+    // Classified listings (public read when published)
+    match /listings/{listingId} {
+      allow get: if isValidId(listingId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(listingId)
+        && isValidListing(incoming())
+        && incoming().id == listingId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(listingId)
+        && isValidListing(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'feedId', 'externalId', 'sourceName', 'externalUrl', 'title',
+          'description', 'category', 'listingType', 'city', 'price',
+          'currency', 'imageUrl', 'status', 'publishedAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(listingId);
     }
   }
 }

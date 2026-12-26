@@ -1,11 +1,56 @@
-import type { PhoneSpecs, UsageTag } from '../types';
+import type { FeedFormat, ListingCategory, ListingType, PhoneSpecs, UsageTag } from '../types';
 
 export const FALLBACK_PHONE_IMAGE = '/src/assets/images/phone_fallback_celadon_1798268764140.jpg';
+export const FALLBACK_LISTING_IMAGE = '/src/assets/images/phone_fallback_celadon_1798268764140.jpg';
 export const FALLBACK_OG_IMAGE = '/src/assets/images/sudnoya_og_banner_1798268764563.jpg';
 export const FALLBACK_ARTICLE_IMAGE = '/src/assets/images/article_guide_cover_1798268764781.jpg';
 export const FALLBACK_APP_IMAGE = '/src/assets/images/apps_review_cover_1798268765783.jpg';
 
 export const DEFAULT_CONTACT_EMAIL = 'flah.king4@gmail.com';
+
+export const LISTING_CATEGORY_LABELS: Record<ListingCategory, string> = {
+  realestate: 'عقارات',
+  cars: 'سيارات',
+  electronics: 'هواتف وإلكترونيات',
+  services: 'خدمات',
+  products: 'منتجات متنوعة',
+};
+
+export const LISTING_CATEGORIES: ListingCategory[] = [
+  'realestate',
+  'cars',
+  'electronics',
+  'services',
+  'products',
+];
+
+export const LISTING_TYPE_LABELS: Record<ListingType, string> = {
+  sale: 'بيع',
+  rent: 'إيجار',
+  service: 'خدمة',
+};
+
+export const FEED_FORMAT_LABELS: Record<FeedFormat, string> = {
+  auto: 'تلقائي',
+  json: 'رابط بيانات JSON',
+  rss: 'تغذية RSS / XML',
+};
+
+export const SUDAN_CITIES = [
+  'الخرطوم',
+  'أم درمان',
+  'بحري',
+  'بورتسودان',
+  'عطبرة',
+  'ود مدني',
+  'كسلا',
+  'القضارف',
+  'الأبيض',
+  'دنقلا',
+  'شندي',
+  'كوستي',
+  'مدن أخرى',
+];
 
 export const USAGE_LABELS: Record<UsageTag, string> = {
   camera: 'كاميرا',
