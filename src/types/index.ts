@@ -1,0 +1,124 @@
+import type { Timestamp } from 'firebase/firestore';
+
+export type ContentStatus = 'draft' | 'published';
+export type UsageTag = 'camera' | 'gaming' | 'battery' | 'daily';
+export type PriceSource = 'auto' | 'manual' | 'none';
+export type ArticleType = 'article' | 'review';
+export type AppPlatform = 'Android' | 'iOS' | 'Both';
+
+export interface SiteSettings {
+  exchangeRate: number | null;
+  exchangeRateUpdatedAt: Timestamp | null;
+  contactEmail: string;
+  gaMeasurementId: string;
+  searchConsoleCode: string;
+  updatedAt: Timestamp | null;
+  updatedBy: string;
+}
+
+export interface Brand {
+  id: string;
+  name: string;
+  nameAr: string;
+  slug: string;
+  logoUrl: string;
+  parentCompanyName: string;
+  parentLogoUrl: string;
+  description: string;
+  sortOrder: number;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface PhoneSpecs {
+  display: string;
+  processor: string;
+  ram: string;
+  storage: string;
+  rearCamera: string;
+  frontCamera: string;
+  battery: string;
+  charging: string;
+  os: string;
+  network: string;
+  weight: string;
+  dimensions: string;
+  protection: string;
+  audio: string;
+  connectivity: string;
+}
+
+export interface Phone {
+  id: string;
+  slug: string;
+  brandId: string;
+  name: string;
+  modelCode: string;
+  status: ContentStatus;
+  isFeatured: boolean;
+  featuredOrder: number;
+  usageTags: UsageTag[];
+  releaseYear: number | null;
+  images: string[];
+  imageAlt: string;
+  usdPrice: number | null;
+  manualSdgPrice: number | null;
+  priceSource: PriceSource;
+  summary: string;
+  specs: PhoneSpecs;
+  pros: string[];
+  cons: string[];
+  alternativePhoneIds: string[];
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+  priceUpdatedAt: Timestamp | null;
+}
+
+export interface PriceHistoryEntry {
+  id: string;
+  usdPrice: number | null;
+  exchangeRate: number | null;
+  manualSdgPrice: number | null;
+  computedSdgPrice: number | null;
+  priceSource: PriceSource;
+  note: string;
+  recordedAt: Timestamp | null;
+  recordedBy: string;
+}
+
+export interface Article {
+  id: string;
+  slug: string;
+  title: string;
+  type: ArticleType;
+  excerpt: string;
+  content: string;
+  coverImageUrl: string;
+  coverImageAlt: string;
+  relatedPhoneId: string;
+  status: ContentStatus;
+  authorName: string;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface AppEntry {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  description: string;
+  iconUrl: string;
+  officialUrl: string;
+  platform: AppPlatform;
+  status: ContentStatus;
+  sortOrder: number;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+/* Extension points for future commerce and direct contact modules */
+export interface FutureCommerceExtension {
+  inStock?: boolean;
+  localSellersEnabled?: boolean;
+}

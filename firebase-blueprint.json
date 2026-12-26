@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public site configuration including exchange rate and optional analytics metadata.",
+      "type": "object",
+      "properties": {
+        "exchangeRate": { "type": "number", "description": "USD to SDG exchange rate used to calculate approximate SDG prices." },
+        "exchangeRateUpdatedAt": { "type": "string", "format": "date-time" },
+        "contactEmail": { "type": "string", "maxLength": 160, "description": "Public contact email displayed on the contact page." },
+        "gaMeasurementId": { "type": "string", "maxLength": 40, "description": "Optional GA4 Measurement ID." },
+        "searchConsoleCode": { "type": "string", "maxLength": 120, "description": "Optional Search Console verification code." },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["contactEmail", "updatedAt", "updatedBy"]
+    },
+    "Brand": {
+      "title": "Brand",
+      "description": "Smartphone manufacturer brand and its parent company metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "nameAr": { "type": "string", "maxLength": 80 },
+        "slug": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "parentCompanyName": { "type": "string", "maxLength": 100 },
+        "parentLogoUrl": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "nameAr", "slug", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Phone": {
+      "title": "Phone",
+      "description": "Smartphone catalog item with draft/published gate and Sudan pricing fields.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "brandId": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "modelCode": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "isFeatured": { "type": "boolean" },
+        "featuredOrder": { "type": "number" },
+        "usageTags": { "type": "array", "description": "Up to 5 tags from camera, gaming, battery, daily." },
+        "releaseYear": { "type": "number" },
+        "images": { "type": "array", "description": "Up to 6 HTTPS image URLs." },
+        "imageAlt": { "type": "string", "maxLength": 200 },
+        "usdPrice": { "type": "number" },
+        "manualSdgPrice": { "type": "number" },
+        "priceSource": { "type": "string", "enum": ["auto", "manual", "none"] },
+        "summary": { "type": "string", "maxLength": 1200 },
+        "specs": { "type": "object" },
+        "pros": { "type": "array", "description": "Up to 10 strings." },
+        "cons": { "type": "array", "description": "Up to 10 strings." },
+        "alternativePhoneIds": { "type": "array", "description": "Up to 6 phone IDs." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "priceUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "brandId", "name", "status", "isFeatured", "featuredOrder", "usageTags", "images", "priceSource", "specs", "pros", "cons", "alternativePhoneIds", "createdAt", "updatedAt"]
+    },
+    "PriceHistoryEntry": {
+      "title": "PriceHistoryEntry",
+      "description": "Immutable price change audit entry for a phone.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usdPrice": { "type": "number" },
+        "exchangeRate": { "type": "number" },
+        "manualSdgPrice": { "type": "number" },
+        "computedSdgPrice": { "type": "number" },
+        "priceSource": { "type": "string", "enum": ["auto", "manual", "none"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "recordedAt": { "type": "string", "format": "date-time" },
+        "recordedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "priceSource", "recordedAt", "recordedBy"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Editorial article or product review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "maxLength": 180 },
+        "type": { "type": "string", "enum": ["article", "review"] },
+        "excerpt": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "maxLength": 30000 },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "coverImageAlt": { "type": "string", "maxLength": 200 },
+        "relatedPhoneId": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "type", "excerpt", "content", "status", "createdAt", "updatedAt"]
+    },
+    "AppEntry": {
+      "title": "AppEntry",
+      "description": "Curated mobile app recommendation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "iconUrl": { "type": "string", "maxLength": 500 },
+        "officialUrl": { "type": "string", "maxLength": 500 },
+        "platform": { "type": "string", "enum": ["Android", "iOS", "Both"] },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "category", "description", "platform", "status", "sortOrder", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Single public settings doc at /settings/public."
+    },
+    "/brands/{brandId}": {
+      "schema": { "$ref": "#/entities/Brand" },
+      "description": "Smartphone brands with parent company references."
+    },
+    "/phones/{phoneId}": {
+      "schema": { "$ref": "#/entities/Phone" },
+      "description": "Smartphone catalog documents gated by draft/published status."
+    },
+    "/phones/{phoneId}/priceHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/PriceHistoryEntry" },
+      "description": "Immutable price change audit entries per phone."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Editorial articles and product reviews."
+    },
+    "/apps/{appId}": {
+      "schema": { "$ref": "#/entities/AppEntry" },
+      "description": "Curated best apps list."
+    }
+  }
+}

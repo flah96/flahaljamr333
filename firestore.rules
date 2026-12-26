@@ -1,0 +1,354 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'flah.king4@gmail.com';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 1 && slug.size() <= 140 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isSafeUrl(url) {
+      return url is string && url.size() <= 500 && (url == '' || url.matches('^https://.+'));
+    }
+
+    function isOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidSpecs(s) {
+      return s is map
+        && s.keys().hasOnly([
+          'display', 'processor', 'ram', 'storage', 'rearCamera', 'frontCamera',
+          'battery', 'charging', 'os', 'network', 'weight', 'dimensions',
+          'protection', 'audio', 'connectivity'
+        ])
+        && isOptionalString(s, 'display', 240)
+        && isOptionalString(s, 'processor', 240)
+        && isOptionalString(s, 'ram', 160)
+        && isOptionalString(s, 'storage', 160)
+        && isOptionalString(s, 'rearCamera', 240)
+        && isOptionalString(s, 'frontCamera', 240)
+        && isOptionalString(s, 'battery', 200)
+        && isOptionalString(s, 'charging', 200)
+        && isOptionalString(s, 'os', 160)
+        && isOptionalString(s, 'network', 160)
+        && isOptionalString(s, 'weight', 120)
+        && isOptionalString(s, 'dimensions', 160)
+        && isOptionalString(s, 'protection', 160)
+        && isOptionalString(s, 'audio', 160)
+        && isOptionalString(s, 'connectivity', 240);
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['contactEmail', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'exchangeRate', 'exchangeRateUpdatedAt', 'contactEmail',
+          'gaMeasurementId', 'searchConsoleCode', 'updatedAt', 'updatedBy'
+        ])
+        && data.contactEmail is string && data.contactEmail.size() <= 160
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() <= 128
+        && isOptionalNumber(data, 'exchangeRate', 0, 1000000)
+        && (!('exchangeRateUpdatedAt' in data) || data.exchangeRateUpdatedAt == null || data.exchangeRateUpdatedAt is timestamp)
+        && isOptionalString(data, 'gaMeasurementId', 40)
+        && isOptionalString(data, 'searchConsoleCode', 120);
+    }
+
+    function isValidBrand(data) {
+      return data.keys().hasAll(['id', 'name', 'nameAr', 'slug', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'name', 'nameAr', 'slug', 'logoUrl', 'parentCompanyName',
+          'parentLogoUrl', 'description', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.nameAr is string && data.nameAr.size() >= 1 && data.nameAr.size() <= 80
+        && isValidSlug(data.slug)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('logoUrl' in data) || isSafeUrl(data.logoUrl))
+        && (!('parentLogoUrl' in data) || isSafeUrl(data.parentLogoUrl))
+        && isOptionalString(data, 'parentCompanyName', 100)
+        && isOptionalString(data, 'description', 600);
+    }
+
+    function isValidPhone(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'brandId', 'name', 'status', 'isFeatured',
+          'featuredOrder', 'usageTags', 'images', 'priceSource',
+          'specs', 'pros', 'cons', 'alternativePhoneIds', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'slug', 'brandId', 'name', 'modelCode', 'status', 'isFeatured',
+          'featuredOrder', 'usageTags', 'releaseYear', 'images', 'imageAlt',
+          'usdPrice', 'manualSdgPrice', 'priceSource', 'summary', 'specs',
+          'pros', 'cons', 'alternativePhoneIds', 'createdAt', 'updatedAt', 'priceUpdatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidSlug(data.slug)
+        && isValidId(data.brandId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && isOptionalString(data, 'modelCode', 80)
+        && data.status in ['draft', 'published']
+        && data.isFeatured is bool
+        && data.featuredOrder is number && data.featuredOrder >= 0 && data.featuredOrder <= 10000
+        && data.usageTags is list && data.usageTags.size() <= 5
+        && data.usageTags.hasOnly(['camera', 'gaming', 'battery', 'daily'])
+        && isOptionalNumber(data, 'releaseYear', 2015, 2040)
+        && data.images is list && data.images.size() <= 6
+        && (data.images.size() == 0 || (data.images[0] is string && data.images[0].size() <= 500 && data.images[0].matches('^https://.+')))
+        && isOptionalString(data, 'imageAlt', 200)
+        && isOptionalNumber(data, 'usdPrice', 0, 20000)
+        && isOptionalNumber(data, 'manualSdgPrice', 0, 1000000000)
+        && data.priceSource in ['auto', 'manual', 'none']
+        && isOptionalString(data, 'summary', 1200)
+        && isValidSpecs(data.specs)
+        && data.pros is list && data.pros.size() <= 10
+        && (data.pros.size() == 0 || (data.pros[0] is string && data.pros[0].size() <= 200))
+        && data.cons is list && data.cons.size() <= 10
+        && (data.cons.size() == 0 || (data.cons[0] is string && data.cons[0].size() <= 200))
+        && data.alternativePhoneIds is list && data.alternativePhoneIds.size() <= 6
+        && (data.alternativePhoneIds.size() == 0 || isValidId(data.alternativePhoneIds[0]))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('priceUpdatedAt' in data) || data.priceUpdatedAt == null || data.priceUpdatedAt is timestamp);
+    }
+
+    function isValidPriceHistory(data) {
+      return data.keys().hasAll(['id', 'priceSource', 'recordedAt', 'recordedBy'])
+        && data.keys().hasOnly([
+          'id', 'usdPrice', 'exchangeRate', 'manualSdgPrice',
+          'computedSdgPrice', 'priceSource', 'note', 'recordedAt', 'recordedBy'
+        ])
+        && isValidId(data.id)
+        && data.priceSource in ['auto', 'manual', 'none']
+        && isOptionalNumber(data, 'usdPrice', 0, 20000)
+        && isOptionalNumber(data, 'exchangeRate', 0, 1000000)
+        && isOptionalNumber(data, 'manualSdgPrice', 0, 1000000000)
+        && isOptionalNumber(data, 'computedSdgPrice', 0, 1000000000)
+        && isOptionalString(data, 'note', 240)
+        && data.recordedAt is timestamp
+        && data.recordedBy is string && data.recordedBy.size() <= 128;
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'title', 'type', 'excerpt', 'content', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'slug', 'title', 'type', 'excerpt', 'content',
+          'coverImageUrl', 'coverImageAlt', 'relatedPhoneId', 'status',
+          'authorName', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidSlug(data.slug)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.type in ['article', 'review']
+        && data.excerpt is string && data.excerpt.size() <= 500
+        && data.content is string && data.content.size() <= 30000
+        && (!('coverImageUrl' in data) || isSafeUrl(data.coverImageUrl))
+        && isOptionalString(data, 'coverImageAlt', 200)
+        && isOptionalString(data, 'relatedPhoneId', 100)
+        && data.status in ['draft', 'published']
+        && isOptionalString(data, 'authorName', 100)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApp(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'name', 'category', 'description',
+          'platform', 'status', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'slug', 'name', 'category', 'description',
+          'iconUrl', 'officialUrl', 'platform', 'status', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidSlug(data.slug)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.description is string && data.description.size() <= 1000
+        && (!('iconUrl' in data) || isSafeUrl(data.iconUrl))
+        && (!('officialUrl' in data) || isSafeUrl(data.officialUrl))
+        && data.platform in ['Android', 'iOS', 'Both']
+        && data.status in ['draft', 'published']
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Site settings (only /settings/public is readable publicly)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().updatedBy == request.auth.uid;
+      allow update: if isAdmin()
+        && isValidId(settingId)
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().updatedBy == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'exchangeRate', 'exchangeRateUpdatedAt', 'contactEmail',
+          'gaMeasurementId', 'searchConsoleCode', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // Brands
+    match /brands/{brandId} {
+      allow get: if isValidId(brandId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(brandId)
+        && isValidBrand(incoming())
+        && incoming().id == brandId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(brandId)
+        && isValidBrand(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'nameAr', 'slug', 'logoUrl', 'parentCompanyName',
+          'parentLogoUrl', 'description', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(brandId);
+    }
+
+    // Phones
+    match /phones/{phoneId} {
+      allow get: if isValidId(phoneId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(phoneId)
+        && isValidPhone(incoming())
+        && incoming().id == phoneId
+        && exists(/databases/$(database)/documents/brands/$(incoming().brandId))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(phoneId)
+        && isValidPhone(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'brandId', 'name', 'modelCode', 'status', 'isFeatured',
+          'featuredOrder', 'usageTags', 'releaseYear', 'images', 'imageAlt',
+          'usdPrice', 'manualSdgPrice', 'priceSource', 'summary', 'specs',
+          'pros', 'cons', 'alternativePhoneIds', 'updatedAt', 'priceUpdatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(phoneId);
+
+      // Immutable price history subcollection
+      match /priceHistory/{entryId} {
+        allow get: if isValidId(phoneId) && isValidId(entryId) && (
+          isAdmin()
+          || (exists(/databases/$(database)/documents/phones/$(phoneId))
+              && get(/databases/$(database)/documents/phones/$(phoneId)).data.status == 'published')
+        );
+        allow list: if isAdmin()
+          || (exists(/databases/$(database)/documents/phones/$(phoneId))
+              && get(/databases/$(database)/documents/phones/$(phoneId)).data.status == 'published');
+        allow create: if isAdmin()
+          && isValidId(phoneId)
+          && isValidId(entryId)
+          && isValidPriceHistory(incoming())
+          && incoming().id == entryId
+          && incoming().recordedAt == request.time
+          && incoming().recordedBy == request.auth.uid
+          && exists(/databases/$(database)/documents/phones/$(phoneId));
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(phoneId) && isValidId(entryId);
+      }
+    }
+
+    // Articles and Reviews
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().id == articleId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'type', 'excerpt', 'content',
+          'coverImageUrl', 'coverImageAlt', 'relatedPhoneId',
+          'status', 'authorName', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    // Best Apps
+    match /apps/{appId} {
+      allow get: if isValidId(appId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(appId)
+        && isValidApp(incoming())
+        && incoming().id == appId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(appId)
+        && isValidApp(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'category', 'description', 'iconUrl',
+          'officialUrl', 'platform', 'status', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(appId);
+    }
+  }
+}

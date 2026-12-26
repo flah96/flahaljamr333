@@ -1,0 +1,6 @@
+{
+  "name": "سدنويا — Sudnoya",
+  "description": "دليل سوداني سريع لاختيار الهواتف الذكية في السودان مع مقارنة المواصفات، ترشيحات الميزانية، وتحديثات الأسعار التقريبية بالجنيه السوداني.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
