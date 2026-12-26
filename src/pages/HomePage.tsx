@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Building2,
   Car,
+  Newspaper,
   Package,
   RefreshCw,
   Search,
@@ -25,6 +26,7 @@ const CATEGORY_ICONS: Record<ListingCategory, typeof Building2> = {
   electronics: Smartphone,
   services: Wrench,
   products: Package,
+  general: Newspaper,
 };
 
 export function HomePage() {
@@ -125,6 +127,7 @@ export function HomePage() {
                 <option value="sale">بيع</option>
                 <option value="rent">إيجار</option>
                 <option value="service">خدمة</option>
+                <option value="post">منشور</option>
               </select>
 
               <button
@@ -165,10 +168,10 @@ export function HomePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl font-bold text-[#1E293B]">
-                أحدث <span className="heading-highlight-navy">الإعلانات</span>
+                أحدث <span className="heading-highlight-navy">الإعلانات والمنشورات</span>
               </h2>
               <p className="text-sm text-[#5B6B7F] mt-1">
-                تظهر هنا جميع الإعلانات والخدمات المنشورة تلقائياً من مصادر التغذية الرسمية المفعّلة.
+                تظهر هنا جميع الإعلانات والصور والفيديوهات والمنشورات المنشورة مباشرة من الإدارة أو مصادر التغذية.
               </p>
             </div>
             <Link to="/listings" className="btn-outline px-4 py-2 text-sm font-bold">

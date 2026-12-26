@@ -117,9 +117,15 @@ export interface AppEntry {
   updatedAt: Timestamp | null;
 }
 
-/* Official partner feed integration & Sudan buy/rent/services listings */
-export type ListingCategory = 'realestate' | 'cars' | 'electronics' | 'services' | 'products';
-export type ListingType = 'sale' | 'rent' | 'service';
+/* Official partner feed integration & Sudan buy/rent/services/media listings */
+export type ListingCategory =
+  | 'realestate'
+  | 'cars'
+  | 'electronics'
+  | 'services'
+  | 'products'
+  | 'general';
+export type ListingType = 'sale' | 'rent' | 'service' | 'post';
 export type ListingCurrency = 'SDG' | 'USD';
 export type FeedFormat = 'auto' | 'json' | 'rss';
 export type FeedDefaultType = 'auto' | ListingType;
@@ -154,6 +160,8 @@ export interface Listing {
   price: number | null;
   currency: ListingCurrency;
   imageUrl: string;
+  videoUrl: string;
+  mediaUrls: string[];
   status: ContentStatus;
   publishedAt: Timestamp | null;
   createdAt: Timestamp | null;

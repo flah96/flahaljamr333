@@ -50,6 +50,20 @@ function mapFeedSource(id: string, d: Record<string, unknown>): FeedSource {
   };
 }
 
+function sanitizeMediaUrls(urls: unknown): string[] {
+  if (!Array.isArray(urls)) return [];
+  const out: string[] = [];
+  for (const item of urls) {
+    if (typeof item !== 'string') continue;
+    const valid = safeHttpsUrl(item);
+    if (valid && !out.includes(valid)) {
+      out.push(valid);
+      if (out.length >= 8) break;
+    }
+  }
+  return out;
+}
+
 function mapListing(id: string, d: Record<string, unknown>): Listing {
   return {
     id,
@@ -59,12 +73,14 @@ function mapListing(id: string, d: Record<string, unknown>): Listing {
     externalUrl: String(d.externalUrl || ''),
     title: String(d.title || ''),
     description: String(d.description || ''),
-    category: (d.category as ListingCategory) || 'products',
-    listingType: (d.listingType as ListingType) || 'sale',
+    category: (d.category as ListingCategory) || 'general',
+    listingType: (d.listingType as ListingType) || 'post',
     city: String(d.city || 'مدن أخرى'),
     price: typeof d.price === 'number' && Number.isFinite(d.price) ? d.price : null,
     currency: (d.currency as ListingCurrency) || 'SDG',
     imageUrl: String(d.imageUrl || ''),
+    videoUrl: String(d.videoUrl || ''),
+    mediaUrls: sanitizeMediaUrls(d.mediaUrls),
     status: (d.status as ContentStatus) || 'draft',
     publishedAt: (d.publishedAt as Timestamp) || null,
     createdAt: (d.createdAt as Timestamp) || null,
@@ -135,6 +151,8 @@ export interface SaveListingInput {
   price: number | null;
   currency: ListingCurrency;
   imageUrl?: string;
+  videoUrl?: string;
+  mediaUrls?: string[];
   status: ContentStatus;
 }
 
@@ -155,6 +173,8 @@ export async function saveListing(input: SaveListingInput, isNew: boolean): Prom
     price: typeof input.price === 'number' && Number.isFinite(input.price) && input.price >= 0 ? input.price : null,
     currency: input.currency,
     imageUrl: safeHttpsUrl(input.imageUrl),
+    videoUrl: safeHttpsUrl(input.videoUrl),
+    mediaUrls: sanitizeMediaUrls(input.mediaUrls),
     status: input.status,
     publishedAt: input.status === 'published' ? serverTimestamp() : null,
     updatedAt: serverTimestamp(),
@@ -211,7 +231,7 @@ export interface SaveFeedSourceInput {
 export async function saveFeedSource(
   input: SaveFeedSourceInput,
   isNew: boolean,
-): Promise<void> {
+): Promise<string> {
   const id = sanitizeId(input.id || input.name).slice(0, 100);
   const path = `feedSources/${id}`;
   const payload = {
@@ -240,8 +260,22 @@ export async function saveFeedSource(
       void _ignore;
       await updateDoc(doc(db, 'feedSources', id), updatePayload);
     }
+    return id;
   } catch (error) {
     handleFirestoreError(error, isNew ? OperationType.CREATE : OperationType.UPDATE, path);
+  }
+}
+
+export async function recordFeedSyncError(feedId: string, message: string): Promise<void> {
+  const summary = `فشل الجلب: ${message}`.slice(0, 240);
+  try {
+    await updateDoc(doc(db, 'feedSources', feedId), {
+      lastSyncedAt: serverTimestamp(),
+      lastSyncSummary: summary,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `feedSources/${feedId}`);
   }
 }
 
@@ -278,6 +312,8 @@ export async function syncFeedListingsToFirestore(
         price: item.price,
         currency: item.currency,
         imageUrl: item.imageUrl,
+        videoUrl: item.videoUrl,
+        mediaUrls: item.mediaUrls,
         status: item.status,
       },
       isNew,

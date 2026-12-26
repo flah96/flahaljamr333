@@ -167,10 +167,11 @@ export function ListingsPage() {
               aria-label="نوع العرض"
               className="input-flat px-3 py-2 text-sm"
             >
-              <option value="">بيع / إيجار / خدمة</option>
+              <option value="">البيع / الإيجار / الخدمات / المنشورات</option>
               <option value="sale">بيع</option>
               <option value="rent">إيجار</option>
               <option value="service">خدمة</option>
+              <option value="post">منشور</option>
             </select>
 
             <select

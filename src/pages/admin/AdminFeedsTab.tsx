@@ -13,6 +13,7 @@ import {
 } from '../../lib/feedSyncService';
 import {
   deleteFeedSource,
+  recordFeedSyncError,
   saveFeedSource,
   syncFeedListingsToFirestore,
 } from '../../lib/listingsFirestoreService';
@@ -50,7 +51,7 @@ function emptyFeedForm(): FeedForm {
     name: '',
     feedUrl: '',
     format: 'auto',
-    defaultCategory: 'realestate',
+    defaultCategory: 'general',
     defaultType: 'auto',
     defaultCity: '',
     autoPublish: true,
@@ -103,11 +104,12 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
     }
     setSaving(true);
     try {
-      await saveFeedSource(
+      const cleanUrl = editing.feedUrl.trim();
+      const savedId = await saveFeedSource(
         {
           id: isNew ? sanitizeId(editing.id || editing.name) : editing.id,
           name: editing.name,
-          feedUrl: editing.feedUrl,
+          feedUrl: cleanUrl,
           format: editing.format,
           defaultCategory: editing.defaultCategory,
           defaultType: editing.defaultType,
@@ -117,9 +119,51 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
         },
         isNew,
       );
+
+      let syncMessage = '';
+      if (cleanUrl && editing.active) {
+        const savedSource: FeedSource = {
+          id: savedId,
+          name: editing.name.trim(),
+          feedUrl: cleanUrl,
+          format: editing.format,
+          defaultCategory: editing.defaultCategory,
+          defaultType: editing.defaultType,
+          defaultCity: editing.defaultCity.trim(),
+          autoPublish: editing.autoPublish,
+          active: editing.active,
+          lastSyncedAt: null,
+          lastSyncSummary: '',
+          createdAt: null,
+          updatedAt: null,
+        };
+        try {
+          const parsed = await fetchAndParseFeed(savedSource);
+          if (parsed.length === 0) {
+            const msg = 'الرابط يعمل لكنه لا يحتوي على أي إعلانات حالياً.';
+            await recordFeedSyncError(savedId, msg);
+            syncMessage = ` — ${msg}`;
+          } else {
+            const existingIds = new Set(listings.map((l) => l.id));
+            const { added, updated } = await syncFeedListingsToFirestore(
+              savedSource,
+              parsed,
+              existingIds,
+            );
+            syncMessage = ` — تم جلب ${added} إعلان جديد و${updated} محدّث${savedSource.autoPublish ? ' ونُشرت تلقائياً' : ' كمسودات'}.`;
+          }
+        } catch (syncError) {
+          const msg = syncError instanceof Error ? syncError.message : 'تعذر مزامنة الرابط.';
+          await recordFeedSyncError(savedId, msg).catch(() => {});
+          syncMessage = ` — فشل الجلب الفوري: ${msg}`;
+        }
+      }
+
       setEditing(null);
       await onChanged();
-      onNotify(isNew ? 'تمت إضافة مصدر التغذية الرسمي.' : 'تم تحديث المصدر.');
+      onNotify(
+        `${isNew ? 'تمت إضافة المصدر' : 'تم تحديث المصدر'}${syncMessage || (cleanUrl ? '.' : ' (يمكنك رفع ملف تغذية له الآن).')}`,
+      );
     } catch (error) {
       onNotify(error instanceof Error ? error.message : 'تعذر حفظ المصدر.');
     } finally {
@@ -143,7 +187,10 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
     try {
       const parsed = await fetchAndParseFeed(f);
       if (parsed.length === 0) {
-        onNotify(`لم يحتوي رابط "${f.name}" على إعلانات صالحة.`);
+        const msg = 'الرابط يعمل لكنه لا يحتوي على أي إعلانات حالياً.';
+        await recordFeedSyncError(f.id, msg).catch(() => {});
+        await onChanged();
+        onNotify(`مصدر "${f.name}": ${msg}`);
         return;
       }
       const existingIds = new Set(listings.map((l) => l.id));
@@ -153,7 +200,10 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
         `تمت مزامنة "${f.name}": ${added} إعلان جديد، ${updated} إعلان محدّث${f.autoPublish ? ' (نُشرت تلقائياً)' : ' (محفوظة كمسودات)'}.`,
       );
     } catch (error) {
-      onNotify(error instanceof Error ? error.message : 'تعذر مزامنة المصدر.');
+      const msg = error instanceof Error ? error.message : 'تعذر مزامنة المصدر.';
+      await recordFeedSyncError(f.id, msg).catch(() => {});
+      await onChanged();
+      onNotify(`فشل جلب "${f.name}": ${msg}`);
     } finally {
       setSyncingId(null);
     }
@@ -173,17 +223,23 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
     for (const f of activeFeeds) {
       try {
         const parsed = await fetchAndParseFeed(f);
+        if (parsed.length === 0) {
+          await recordFeedSyncError(f.id, 'الرابط يعمل لكنه لا يحتوي على إعلانات حالياً.').catch(() => {});
+          continue;
+        }
         const { added, updated } = await syncFeedListingsToFirestore(f, parsed, existingIds);
         totalAdded += added;
         totalUpdated += updated;
-      } catch {
+      } catch (err) {
         failed += 1;
+        const msg = err instanceof Error ? err.message : 'تعذر مزامنة المصدر.';
+        await recordFeedSyncError(f.id, msg).catch(() => {});
       }
     }
     setSyncingAll(false);
     await onChanged();
     onNotify(
-      `انتهت مزامنة المصادر النشطة: ${totalAdded} إعلان جديد، ${totalUpdated} محدّث${failed > 0 ? `، وفشل ${failed} مصدر` : ''}.`,
+      `انتهت مزامنة المصادر النشطة: ${totalAdded} إعلان جديد، ${totalUpdated} محدّث${failed > 0 ? `، وفشل ${failed} مصدر (راجع السبب تحت كل مصدر)` : ''}.`,
     );
   };
 
@@ -346,10 +402,11 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
                 }
                 className="input-flat w-full px-3.5 py-2 text-sm"
               >
-                <option value="auto">اكتشاف تلقائي (بيع / إيجار / خدمة)</option>
+                <option value="auto">اكتشاف تلقائي (بيع / إيجار / خدمة / منشور)</option>
                 <option value="sale">بيع</option>
                 <option value="rent">إيجار</option>
                 <option value="service">خدمة</option>
+                <option value="post">منشور / محتوى عام</option>
               </select>
             </label>
 
@@ -396,7 +453,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
               disabled={saving}
               className="btn-primary px-6 py-2 text-sm font-bold cursor-pointer disabled:opacity-50"
             >
-              {saving ? 'جارٍ الحفظ...' : 'حفظ المصدر'}
+              {saving ? 'جارٍ الحفظ والمزامنة...' : 'حفظ ومزامنة المصدر'}
             </button>
             <button
               type="button"
@@ -531,7 +588,15 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
                   ) : null}
                 </p>
                 {f.lastSyncSummary ? (
-                  <p className="text-xs font-medium text-[#0B3B60]">{f.lastSyncSummary}</p>
+                  <p
+                    className={`text-xs font-medium rounded px-2.5 py-1.5 inline-block ${
+                      f.lastSyncSummary.startsWith('فشل')
+                        ? 'bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318]'
+                        : 'bg-[#E8F1F8] text-[#0B3B60]'
+                    }`}
+                  >
+                    {f.lastSyncSummary}
+                  </p>
                 ) : null}
               </div>
 

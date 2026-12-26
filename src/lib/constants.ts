@@ -14,6 +14,7 @@ export const LISTING_CATEGORY_LABELS: Record<ListingCategory, string> = {
   electronics: 'هواتف وإلكترونيات',
   services: 'خدمات',
   products: 'منتجات متنوعة',
+  general: 'منشورات ومحتوى عام',
 };
 
 export const LISTING_CATEGORIES: ListingCategory[] = [
@@ -22,12 +23,14 @@ export const LISTING_CATEGORIES: ListingCategory[] = [
   'electronics',
   'services',
   'products',
+  'general',
 ];
 
 export const LISTING_TYPE_LABELS: Record<ListingType, string> = {
   sale: 'بيع',
   rent: 'إيجار',
   service: 'خدمة',
+  post: 'منشور',
 };
 
 export const FEED_FORMAT_LABELS: Record<FeedFormat, string> = {

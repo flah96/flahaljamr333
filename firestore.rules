@@ -237,8 +237,8 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && data.feedUrl is string && data.feedUrl.size() <= 500 && (data.feedUrl == '' || data.feedUrl.matches('^https://.+'))
         && data.format in ['auto', 'json', 'rss']
-        && data.defaultCategory in ['realestate', 'cars', 'electronics', 'services', 'products']
-        && data.defaultType in ['auto', 'sale', 'rent', 'service']
+        && data.defaultCategory in ['realestate', 'cars', 'electronics', 'services', 'products', 'general']
+        && data.defaultType in ['auto', 'sale', 'rent', 'service', 'post']
         && isOptionalString(data, 'defaultCity', 80)
         && data.autoPublish is bool
         && data.active is bool
@@ -256,8 +256,8 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'id', 'feedId', 'externalId', 'sourceName', 'externalUrl',
           'title', 'description', 'category', 'listingType', 'city',
-          'price', 'currency', 'imageUrl', 'status', 'publishedAt',
-          'createdAt', 'updatedAt'
+          'price', 'currency', 'imageUrl', 'videoUrl', 'mediaUrls',
+          'status', 'publishedAt', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.id)
         && isOptionalString(data, 'feedId', 100)
@@ -266,12 +266,18 @@ service cloud.firestore {
         && (!('externalUrl' in data) || isSafeUrl(data.externalUrl))
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
         && isOptionalString(data, 'description', 3000)
-        && data.category in ['realestate', 'cars', 'electronics', 'services', 'products']
-        && data.listingType in ['sale', 'rent', 'service']
+        && data.category in ['realestate', 'cars', 'electronics', 'services', 'products', 'general']
+        && data.listingType in ['sale', 'rent', 'service', 'post']
         && data.city is string && data.city.size() >= 1 && data.city.size() <= 80
         && isOptionalNumber(data, 'price', 0, 100000000000)
         && data.currency in ['SDG', 'USD']
         && (!('imageUrl' in data) || isSafeUrl(data.imageUrl))
+        && (!('videoUrl' in data) || isSafeUrl(data.videoUrl))
+        && (!('mediaUrls' in data) || (
+          data.mediaUrls is list
+          && data.mediaUrls.size() <= 8
+          && (data.mediaUrls.size() == 0 || (data.mediaUrls[0] is string && data.mediaUrls[0].size() <= 500 && data.mediaUrls[0].matches('^https://.+')))
+        ))
         && data.status in ['draft', 'published']
         && (!('publishedAt' in data) || data.publishedAt == null || data.publishedAt is timestamp)
         && data.createdAt is timestamp
@@ -460,7 +466,8 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'feedId', 'externalId', 'sourceName', 'externalUrl', 'title',
           'description', 'category', 'listingType', 'city', 'price',
-          'currency', 'imageUrl', 'status', 'publishedAt', 'updatedAt'
+          'currency', 'imageUrl', 'videoUrl', 'mediaUrls', 'status',
+          'publishedAt', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(listingId);
     }

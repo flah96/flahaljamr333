@@ -54,7 +54,7 @@ export function AdminPage() {
 
   const notify = (msg: string) => {
     setNotice(msg);
-    window.setTimeout(() => setNotice((curr) => (curr === msg ? '' : curr)), 5000);
+    window.setTimeout(() => setNotice((curr) => (curr === msg ? '' : curr)), 10000);
   };
 
   const loadAdminData = useCallback(async () => {
