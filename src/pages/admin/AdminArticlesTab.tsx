@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { deleteArticle, saveArticle } from '../../lib/firestoreService';
 import { sanitizeId, slugifyLatin } from '../../lib/format';
 import type { Article, ArticleType, Phone } from '../../types';
@@ -29,6 +29,70 @@ export function AdminArticlesTab({ articles, phones, onChanged, onNotify }: Prop
   const [editing, setEditing] = useState<ArticleForm | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [publishingAll, setPublishingAll] = useState(false);
+
+  const draftArticles = articles.filter((a) => a.status === 'draft');
+
+  const handleQuickPublishArticle = async (a: Article) => {
+    setPublishingId(a.id);
+    try {
+      await saveArticle(
+        {
+          id: a.id,
+          slug: a.slug,
+          title: a.title,
+          type: a.type,
+          excerpt: a.excerpt,
+          content: a.content,
+          coverImageUrl: a.coverImageUrl,
+          coverImageAlt: a.coverImageAlt || a.title,
+          relatedPhoneId: a.relatedPhoneId,
+          status: 'published',
+          authorName: a.authorName,
+        },
+        false,
+      );
+      await onChanged();
+      onNotify(`تم نشر "${a.title}" بنجاح.`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر النشر.');
+    } finally {
+      setPublishingId(null);
+    }
+  };
+
+  const handlePublishAllDraftArticles = async () => {
+    if (draftArticles.length === 0) return;
+    if (!window.confirm(`هل تريد نشر ${draftArticles.length} مسودة الآن؟`)) return;
+    setPublishingAll(true);
+    try {
+      for (const a of draftArticles) {
+        await saveArticle(
+          {
+            id: a.id,
+            slug: a.slug,
+            title: a.title,
+            type: a.type,
+            excerpt: a.excerpt,
+            content: a.content,
+            coverImageUrl: a.coverImageUrl,
+            coverImageAlt: a.coverImageAlt || a.title,
+            relatedPhoneId: a.relatedPhoneId,
+            status: 'published',
+            authorName: a.authorName,
+          },
+          false,
+        );
+      }
+      await onChanged();
+      onNotify(`تم نشر ${draftArticles.length} مقال/مراجعة بنجاح.`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر نشر بعض المسودات.');
+    } finally {
+      setPublishingAll(false);
+    }
+  };
 
   const openNew = () => {
     setIsNew(true);
@@ -109,7 +173,18 @@ export function AdminArticlesTab({ articles, phones, onChanged, onNotify }: Prop
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        {draftArticles.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => void handlePublishAllDraftArticles()}
+            disabled={publishingAll}
+            className="btn-amber px-4 py-2 text-sm font-bold gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            {publishingAll ? 'جارٍ النشر...' : `نشر ${draftArticles.length} مسودة`}
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={openNew}
@@ -272,6 +347,17 @@ export function AdminArticlesTab({ articles, phones, onChanged, onNotify }: Prop
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
+              {a.status === 'draft' ? (
+                <button
+                  type="button"
+                  onClick={() => void handleQuickPublishArticle(a)}
+                  disabled={publishingId === a.id}
+                  className="btn-primary px-3 h-9 text-xs font-bold gap-1 cursor-pointer disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  {publishingId === a.id ? '...' : 'نشر'}
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => openEdit(a)}

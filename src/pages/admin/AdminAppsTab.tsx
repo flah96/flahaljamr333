@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Download, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { searchFreeApps, type FetchedAppCandidate } from '../../lib/autoFetchService';
 import { deleteApp, saveApp } from '../../lib/firestoreService';
 import { sanitizeId, slugifyLatin } from '../../lib/format';
@@ -30,6 +30,68 @@ export function AdminAppsTab({ apps, onChanged, onNotify }: Props) {
   const [saving, setSaving] = useState(false);
   const [searchingApp, setSearchingApp] = useState(false);
   const [appCandidates, setAppCandidates] = useState<FetchedAppCandidate[]>([]);
+  const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [publishingAll, setPublishingAll] = useState(false);
+
+  const draftApps = apps.filter((a) => a.status === 'draft');
+
+  const handleQuickPublishApp = async (a: AppEntry) => {
+    setPublishingId(a.id);
+    try {
+      await saveApp(
+        {
+          id: a.id,
+          slug: a.slug,
+          name: a.name,
+          category: a.category,
+          description: a.description,
+          iconUrl: a.iconUrl,
+          officialUrl: a.officialUrl,
+          platform: a.platform,
+          status: 'published',
+          sortOrder: a.sortOrder,
+        },
+        false,
+      );
+      await onChanged();
+      onNotify(`تم نشر التطبيق "${a.name}" بنجاح.`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر نشر التطبيق.');
+    } finally {
+      setPublishingId(null);
+    }
+  };
+
+  const handlePublishAllDraftApps = async () => {
+    if (draftApps.length === 0) return;
+    if (!window.confirm(`هل تريد نشر ${draftApps.length} تطبيق الآن؟`)) return;
+    setPublishingAll(true);
+    try {
+      for (const a of draftApps) {
+        await saveApp(
+          {
+            id: a.id,
+            slug: a.slug,
+            name: a.name,
+            category: a.category,
+            description: a.description,
+            iconUrl: a.iconUrl,
+            officialUrl: a.officialUrl,
+            platform: a.platform,
+            status: 'published',
+            sortOrder: a.sortOrder,
+          },
+          false,
+        );
+      }
+      await onChanged();
+      onNotify(`تم نشر ${draftApps.length} تطبيق بنجاح.`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر نشر بعض التطبيقات.');
+    } finally {
+      setPublishingAll(false);
+    }
+  };
 
   const handleSearchApp = async () => {
     const q = editing?.name.trim() || '';
@@ -146,7 +208,18 @@ export function AdminAppsTab({ apps, onChanged, onNotify }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        {draftApps.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => void handlePublishAllDraftApps()}
+            disabled={publishingAll}
+            className="btn-amber px-4 py-2 text-sm font-bold gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            {publishingAll ? 'جارٍ النشر...' : `نشر ${draftApps.length} مسودة`}
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={openNew}
@@ -321,6 +394,17 @@ export function AdminAppsTab({ apps, onChanged, onNotify }: Props) {
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
+              {a.status === 'draft' ? (
+                <button
+                  type="button"
+                  onClick={() => void handleQuickPublishApp(a)}
+                  disabled={publishingId === a.id}
+                  className="btn-primary px-3 h-9 text-xs font-bold gap-1 cursor-pointer disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  {publishingId === a.id ? '...' : 'نشر'}
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => openEdit(a)}

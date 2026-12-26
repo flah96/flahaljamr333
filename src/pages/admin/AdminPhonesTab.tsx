@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ClipboardPaste, Download, Eye, History, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { CheckCircle2, ClipboardPaste, Download, Eye, History, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { SmartImage } from '../../components/SmartImage';
 import {
   fetchPhoneSpecsFromWikipedia,
@@ -137,6 +137,8 @@ export function AdminPhonesTab({ phones, brands, exchangeRate, onChanged, onNoti
 
   // Batch auto-fill empty drafts
   const [batchStatus, setBatchStatus] = useState<string | null>(null);
+  const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [publishingAll, setPublishingAll] = useState(false);
 
   const visiblePhones = phones.filter((p) =>
     filterStatus === 'all' ? true : p.status === filterStatus,
@@ -149,6 +151,97 @@ export function AdminPhonesTab({ phones, brands, exchangeRate, onChanged, onNoti
       !p.specs.processor &&
       !p.specs.battery,
   );
+
+  const readyDrafts = phones.filter(
+    (p) =>
+      p.status === 'draft' &&
+      Boolean(p.specs.display || p.specs.processor || p.specs.battery),
+  );
+
+  const handleQuickPublishPhone = async (p: Phone) => {
+    setPublishingId(p.id);
+    try {
+      await savePhone(
+        {
+          id: p.id,
+          slug: p.slug,
+          brandId: p.brandId,
+          name: p.name,
+          modelCode: p.modelCode,
+          status: 'published',
+          isFeatured: p.isFeatured,
+          featuredOrder: p.featuredOrder,
+          usageTags: p.usageTags,
+          releaseYear: p.releaseYear,
+          images: p.images,
+          imageAlt: p.imageAlt || p.name,
+          usdPrice: p.usdPrice,
+          manualSdgPrice: p.manualSdgPrice,
+          priceSource: p.priceSource,
+          summary: p.summary,
+          specs: p.specs,
+          pros: p.pros,
+          cons: p.cons,
+          alternativePhoneIds: p.alternativePhoneIds,
+        },
+        false,
+        { recordPriceHistory: false, exchangeRate },
+      );
+      await onChanged();
+      onNotify(`تم نشر الهاتف "${p.name}" بنجاح وأصبح ظاهراً للزوار.`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر نشر الهاتف.');
+    } finally {
+      setPublishingId(null);
+    }
+  };
+
+  const handlePublishReadyDrafts = async () => {
+    if (readyDrafts.length === 0) {
+      onNotify('لا توجد مسودات جاهزة (بها مواصفات) للنشر حالياً.');
+      return;
+    }
+    if (!window.confirm(`هل تريد نشر ${readyDrafts.length} مسودة جاهزة الآن ليراها الزوار؟`)) return;
+    setPublishingAll(true);
+    let publishedCount = 0;
+    try {
+      for (const p of readyDrafts) {
+        await savePhone(
+          {
+            id: p.id,
+            slug: p.slug,
+            brandId: p.brandId,
+            name: p.name,
+            modelCode: p.modelCode,
+            status: 'published',
+            isFeatured: p.isFeatured,
+            featuredOrder: p.featuredOrder,
+            usageTags: p.usageTags,
+            releaseYear: p.releaseYear,
+            images: p.images,
+            imageAlt: p.imageAlt || p.name,
+            usdPrice: p.usdPrice,
+            manualSdgPrice: p.manualSdgPrice,
+            priceSource: p.priceSource,
+            summary: p.summary,
+            specs: p.specs,
+            pros: p.pros,
+            cons: p.cons,
+            alternativePhoneIds: p.alternativePhoneIds,
+          },
+          false,
+          { recordPriceHistory: false, exchangeRate },
+        );
+        publishedCount += 1;
+      }
+      await onChanged();
+      onNotify(`تم نشر ${publishedCount} هاتف بنجاح وأصبحت جميعها ظاهرة للزوار.`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر إكمال نشر جميع المسودات.');
+    } finally {
+      setPublishingAll(false);
+    }
+  };
 
   const openNew = () => {
     setIsNew(true);
@@ -565,6 +658,18 @@ export function AdminPhonesTab({ phones, brands, exchangeRate, onChanged, onNoti
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {readyDrafts.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => void handlePublishReadyDrafts()}
+              disabled={publishingAll}
+              className="btn-primary px-4 py-2 text-xs sm:text-sm font-bold gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              {publishingAll ? 'جارٍ النشر...' : `نشر ${readyDrafts.length} مسودة جاهزة`}
+            </button>
+          ) : null}
+
           {emptyDrafts.length > 0 ? (
             <button
               type="button"
@@ -1192,7 +1297,17 @@ export function AdminPhonesTab({ phones, brands, exchangeRate, onChanged, onNoti
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                {p.status === 'published' ? (
+                {p.status === 'draft' ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleQuickPublishPhone(p)}
+                    disabled={publishingId === p.id}
+                    className="btn-primary px-3 h-9 text-xs font-bold gap-1 cursor-pointer disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {publishingId === p.id ? '...' : 'نشر'}
+                  </button>
+                ) : (
                   <a
                     href={`/phones/${p.slug}`}
                     target="_blank"
@@ -1202,7 +1317,7 @@ export function AdminPhonesTab({ phones, brands, exchangeRate, onChanged, onNoti
                   >
                     <Eye className="w-4 h-4" />
                   </a>
-                ) : null}
+                )}
                 <button
                   type="button"
                   onClick={() => openHistory(p)}
