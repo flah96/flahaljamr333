@@ -12,10 +12,10 @@ import {
   X,
 } from 'lucide-react';
 import { formatListingPrice } from '../../components/ListingCard';
+import { ListingPlaceholder } from '../../components/ListingPlaceholder';
 import { SmartImage } from '../../components/SmartImage';
 import { VideoEmbed } from '../../components/VideoEmbed';
 import {
-  FALLBACK_LISTING_IMAGE,
   LISTING_CATEGORIES,
   LISTING_CATEGORY_LABELS,
   LISTING_TYPE_LABELS,
@@ -547,6 +547,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
                   <SmartImage
                     src={editing.imageUrl}
                     alt="معاينة الصورة"
+                    fallbackNode={<ListingPlaceholder category={editing.category} />}
                     className="w-full h-full"
                   />
                 </div>
@@ -595,8 +596,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
 
       <div className="space-y-2.5">
         {visible.map((l) => {
-          const thumb =
-            l.imageUrl || l.mediaUrls?.[0] || getVideoThumbnail(l.videoUrl) || FALLBACK_LISTING_IMAGE;
+          const thumb = l.imageUrl || l.mediaUrls?.[0] || getVideoThumbnail(l.videoUrl) || '';
           return (
             <div
               key={l.id}
@@ -604,7 +604,12 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="border border-[#E2E8F0] bg-[#F4F6F9] w-14 h-11 rounded overflow-hidden shrink-0 relative">
-                  <SmartImage src={thumb} alt={l.title} className="w-full h-full" />
+                  <SmartImage
+                    src={thumb}
+                    alt={l.title}
+                    fallbackNode={<ListingPlaceholder category={l.category} compact />}
+                    className="w-full h-full"
+                  />
                   {l.videoUrl ? (
                     <span className="absolute inset-0 bg-black/30 flex items-center justify-center">
                       <Play className="w-4 h-4 fill-white text-white" />

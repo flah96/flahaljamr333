@@ -1,13 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Images, MapPin, Play, Tag } from 'lucide-react';
-import {
-  FALLBACK_LISTING_IMAGE,
-  LISTING_CATEGORY_LABELS,
-  LISTING_TYPE_LABELS,
-} from '../lib/constants';
+import { LISTING_CATEGORY_LABELS, LISTING_TYPE_LABELS } from '../lib/constants';
 import { formatNumber } from '../lib/format';
 import { getVideoThumbnail } from '../lib/mediaUtils';
 import type { Listing } from '../types';
+import { ListingPlaceholder } from './ListingPlaceholder';
 import { SmartImage } from './SmartImage';
 
 interface Props {
@@ -34,7 +31,7 @@ export function ListingCard({ listing }: Props) {
     listing.imageUrl ||
     listing.mediaUrls?.[0] ||
     getVideoThumbnail(listing.videoUrl) ||
-    FALLBACK_LISTING_IMAGE;
+    '';
   const totalImages =
     (listing.imageUrl ? 1 : 0) +
     (listing.mediaUrls?.filter((u) => u && u !== listing.imageUrl).length || 0);
@@ -47,7 +44,12 @@ export function ListingCard({ listing }: Props) {
       className="card-flat overflow-hidden flex flex-col hover:border-[#0B3B60] transition-colors group"
     >
       <div className="aspect-[4/3] bg-[#F4F6F9] border-b border-[#E2E8F0] relative overflow-hidden">
-        <SmartImage src={thumb} alt={listing.title} className="w-full h-full" />
+        <SmartImage
+          src={thumb}
+          alt={listing.title}
+          fallbackNode={<ListingPlaceholder category={listing.category} />}
+          className="w-full h-full"
+        />
         <span
           className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 text-[11px] font-bold rounded border ${typeColor}`}
         >

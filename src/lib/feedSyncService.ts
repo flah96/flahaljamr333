@@ -116,6 +116,41 @@ function detectCity(raw: string, fallbackCity: string): string {
   return fallbackCity.trim() || 'مدن أخرى';
 }
 
+function normalizeImageUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  let trimmed = raw.trim().replace(/&amp;/g, '&');
+  if (!trimmed) return '';
+  if (trimmed.startsWith('//')) trimmed = `https:${trimmed}`;
+  else if (trimmed.startsWith('http://')) trimmed = `https://${trimmed.slice(7)}`;
+  if (!trimmed.startsWith('https://') || trimmed.length > 500) return '';
+  if (/(sprite|favicon|1x1|blank\.|spacer\.|placeholder|no[-_]?image|default[-_]?avatar|logo\.(png|svg|webp))/i.test(trimmed)) {
+    return '';
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
+function sanitizeTextForPrice(raw: string): string {
+  return raw
+    // Separate glued year + comma-formatted price (e.g. "2026125,000,000" -> " 125,000,000")
+    .replace(/(\d{1,2}[-/]\d{1,2}[-/]20\d{2})(\d)/g, '$1 $2')
+    .replace(/(20\d{2}[-/]\d{1,2}[-/]\d{1,2})(\d)/g, '$1 $2')
+    // Remove full dates so digits from year/day never glue to price
+    .replace(/\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b/g, ' ')
+    .replace(/\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b/g, ' ')
+    // Remove masked Sudan/intl phone numbers (e.g. 09622430XX)
+    .replace(/\b0\d{4,}x+\b/gi, ' ')
+    .replace(/\+?\d{9,14}\b/g, ' ')
+    // Remove area specs like "15,000,000 م2" so area isn't mistaken for price
+    .replace(/[\d,٬.]+\s*(?:م2|م²|متر|فدان|sqm|m2)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function extractPriceAndCurrency(
   rawPrice: unknown,
   rawCurrency: unknown,
@@ -125,67 +160,156 @@ function extractPriceAndCurrency(
   let currency: ListingCurrency =
     curText.includes('USD') || curText.includes('$') ? 'USD' : 'SDG';
 
-  if (typeof rawPrice === 'number' && Number.isFinite(rawPrice) && rawPrice >= 0) {
+  if (typeof rawPrice === 'number' && Number.isFinite(rawPrice) && rawPrice > 0) {
     return { price: Math.min(rawPrice, 100000000000), currency };
   }
 
   const priceStr = typeof rawPrice === 'string' ? rawPrice.trim() : '';
   if (priceStr) {
     if (/\$|usd|دولار/i.test(priceStr)) currency = 'USD';
-    const numMatch = priceStr.replace(/[,٬\s]/g, '').match(/\d+(?:\.\d+)?/);
-    if (numMatch) {
-      const val = Number(numMatch[0]);
-      if (Number.isFinite(val) && val >= 0) {
+    const cleanedPriceStr = sanitizeTextForPrice(priceStr);
+    const commaMatch = cleanedPriceStr.match(/\d{1,3}(?:[,٬]\d{3})+(?:\.\d+)?/);
+    const plainMatch = cleanedPriceStr.match(/\d+(?:\.\d+)?/);
+    const pick = commaMatch ? commaMatch[0] : plainMatch ? plainMatch[0] : '';
+    if (pick) {
+      const val = Number(pick.replace(/[,٬\s]/g, ''));
+      if (Number.isFinite(val) && val > 0) {
         return { price: Math.min(val, 100000000000), currency };
       }
     }
   }
 
-  const usdMatch = fallbackText.replace(/[,٬]/g, '').match(/\$\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:USD|دولار)/i);
+  const cleanedText = sanitizeTextForPrice(fallbackText);
+  const usdMatch = cleanedText.match(
+    /\$\s*(\d{1,3}(?:[,٬]\d{3})+|\d+(?:\.\d+)?)|(\d{1,3}(?:[,٬]\d{3})+|\d+(?:\.\d+)?)\s*(?:USD|دولار)/i,
+  );
   if (usdMatch) {
-    const val = Number(usdMatch[1] || usdMatch[2]);
-    if (Number.isFinite(val) && val > 0) return { price: val, currency: 'USD' };
+    const val = Number((usdMatch[1] || usdMatch[2]).replace(/[,٬]/g, ''));
+    if (Number.isFinite(val) && val > 0) return { price: Math.min(val, 100000000000), currency: 'USD' };
   }
-  const sdgMatch = fallbackText.replace(/[,٬]/g, '').match(/(\d{3,11})\s*(?:ج\.?س|جنيه|SDG)/i);
+
+  const sdgMatch = cleanedText.match(
+    /(\d{1,3}(?:[,٬]\d{3})+|\d{2,11})\s*(?:ج\.?س|جنيه|SDG)/i,
+  );
   if (sdgMatch) {
-    const val = Number(sdgMatch[1]);
-    if (Number.isFinite(val) && val > 0) return { price: val, currency: 'SDG' };
+    const val = Number(sdgMatch[1].replace(/[,٬]/g, ''));
+    if (Number.isFinite(val) && val > 0) return { price: Math.min(val, 100000000000), currency: 'SDG' };
   }
 
   return { price: null, currency };
 }
 
-function extractImages(item: Record<string, unknown>): string[] {
-  const found: string[] = [];
-  const push = (val: unknown) => {
-    if (found.length >= 8) return;
-    if (typeof val === 'string') {
-      const valid = safeHttps(val);
-      if (valid && !found.includes(valid)) found.push(valid);
-    } else if (val && typeof val === 'object') {
-      const obj = val as Record<string, unknown>;
-      const valid = safeHttps(obj.url || obj.src || obj.href);
+function cleanGluedClassifiedText(raw: string): string {
+  return raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})(\d)/g, '$1 — $2')
+    .replace(/(\d)(جنيه|ج\.?س|SDG|USD|دولار)/gi, '$1 $2')
+    .replace(/(جنيه|ج\.?س|SDG|USD|دولار)([^\s,،.\d])/gi, '$1 $2')
+    .replace(/([^\s])(مساحة|السعر|الموقع|المدينة|الغرف|الحمامات|الموديل|سنة الصنع|الحالة|للبيع|للإيجار|للايجار|دردش|اتصل)/g, '$1 $2')
+    .replace(/(م2|م²|فدان)([^\s,،.\d])/g, '$1 $2')
+    .replace(/(دردش|اتصل|مراسلة|0\d{4,}x+)/gi, ' ')
+    .replace(/([a-zA-Z0-9])\s*([\u0600-\u06FF])/g, '$1 $2')
+    .replace(/([\u0600-\u06FF])(\d{1,3}(?:,\d{3})+)/g, '$1 $2')
+    .replace(/(\d),(\d)/g, '$1\u0000$2')
+    .replace(/\s*[,،]\s*/g, '، ')
+    .replace(/\u0000/g, ',')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function deriveCleanListingTitle(rawTitle: string, fallbackName: string): string {
+  const spaced = cleanGluedClassifiedText(rawTitle);
+  const withoutNoise = spaced
+    .replace(/\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b/g, ' ')
+    .replace(/\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b/g, ' ')
+    .replace(/\d{1,3}(?:[,٬]\d{3})*\s*(?:جنيه|ج\.?س|SDG|USD|دولار)/gi, ' ')
+    .replace(/\b0\d{4,}x+\b/gi, ' ')
+    .replace(/(?:دردش|اتصل|احفظ|شارك|إعلان مميز|مميز)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const candidate = withoutNoise.length >= 6 ? withoutNoise : spaced;
+  // Cut cleanly at boilerplate boundaries if the title is still overly long
+  if (candidate.length > 95) {
+    const cut = candidate.split(/(?:مساحة الأرض:|مساحة:|عدد الغرف:|السنة:|الموقع:)/)[0].trim();
+    if (cut.length >= 8 && cut.length <= 120) return cut;
+  }
+  return clamp(candidate || fallbackName, 160);
+}
+
+const IMAGE_KEY_REGEX = /(image|img|photo|pic|thumb|cover|gallery|media|attachment|poster|banner|src)/i;
+const IMAGE_EXT_REGEX = /\.(?:jpe?g|png|webp|gif|avif)(?:\?|$)/i;
+
+function extractImagesFromText(text: string, found: string[]): void {
+  if (!text || found.length >= 8) return;
+  const imgTagRegex = /(?:src|data-src|data-lazy-src)=["']((?:https?:)?\/\/[^"']+)["']/gi;
+  let m: RegExpExecArray | null;
+  while ((m = imgTagRegex.exec(text)) !== null && found.length < 8) {
+    const valid = normalizeImageUrl(m[1]);
+    if (valid && !found.includes(valid)) found.push(valid);
+  }
+  const urlRegex = /(?:https?:)?\/\/[^\s"'<>\\)]+/gi;
+  while ((m = urlRegex.exec(text)) !== null && found.length < 8) {
+    const candidate = m[0].replace(/[).,;]+$/, '');
+    if (IMAGE_EXT_REGEX.test(candidate) || /opensooq|cloudinary|imgur|s3\.amazonaws|cloudfront|imagekit|cdn/i.test(candidate)) {
+      const valid = normalizeImageUrl(candidate);
       if (valid && !found.includes(valid)) found.push(valid);
     }
-  };
-
-  for (const c of [
-    item.imageUrl,
-    item.image,
-    item.thumbnail,
-    item.thumbnailUrl,
-    item.photo,
-    item.img,
-    item.coverImage,
-  ]) {
-    push(c);
   }
-  for (const list of [item.images, item.photos, item.media, item.mediaUrls]) {
-    if (!Array.isArray(list)) continue;
-    for (const entry of list) {
-      push(entry);
+}
+
+function collectImagesRecursive(val: unknown, found: string[], keyHint: string, depth: number): void {
+  if (found.length >= 8 || depth > 3 || val === null || val === undefined) return;
+  if (typeof val === 'string') {
+    if (IMAGE_KEY_REGEX.test(keyHint)) {
+      // Could be a comma-separated list of URLs or an HTML snippet or a single URL
+      if (val.includes('<img') || (val.includes(',') && val.includes('http'))) {
+        extractImagesFromText(val, found);
+      } else {
+        const valid = normalizeImageUrl(val);
+        if (valid && !found.includes(valid)) found.push(valid);
+      }
+    } else if (val.includes('<img') || IMAGE_EXT_REGEX.test(val)) {
+      extractImagesFromText(val, found);
+    }
+    return;
+  }
+  if (Array.isArray(val)) {
+    for (const entry of val) {
+      collectImagesRecursive(entry, found, keyHint, depth + 1);
       if (found.length >= 8) break;
     }
+    return;
+  }
+  if (typeof val === 'object') {
+    const obj = val as Record<string, unknown>;
+    for (const [k, v] of Object.entries(obj)) {
+      if (/token|secret|password|apikey/i.test(k)) continue;
+      collectImagesRecursive(v, found, k || keyHint, depth + 1);
+      if (found.length >= 8) break;
+    }
+  }
+}
+
+function extractImages(item: Record<string, unknown>): string[] {
+  const found: string[] = [];
+  const priorityKeys = [
+    'imageUrl', 'image_url', 'imageUrls', 'image_urls', 'images',
+    'photo', 'photos', 'photoUrl', 'photo_url', 'picture', 'pictures',
+    'img', 'imgUrl', 'img_url', 'imgSrc', 'thumbnail', 'thumbnailUrl',
+    'thumbnail_url', 'thumb', 'thumbs', 'cover', 'coverImage', 'cover_image',
+    'coverUrl', 'ogImage', 'og_image', 'mainImage', 'main_image',
+    'featuredImage', 'featured_image', 'media', 'mediaUrls', 'media_urls',
+    'gallery', 'attachments', 'imageLink', 'image_link',
+  ];
+  for (const key of priorityKeys) {
+    if (key in item) {
+      collectImagesRecursive(item[key], found, key, 0);
+      if (found.length >= 8) break;
+    }
+  }
+  if (found.length === 0) {
+    collectImagesRecursive(item, found, '', 0);
   }
   return found;
 }
@@ -343,7 +467,7 @@ function parseJsonFeed(rawText: string, source: FeedSource): ParsedFeedListing[]
     const externalUrl = safeHttps(
       item.url || item.link || item.externalUrl || item.permalink || item.pageUrl || item.href,
     );
-    let title = clamp(
+    const rawTitleInput = clamp(
       String(
         item.title ||
           item.name ||
@@ -355,7 +479,7 @@ function parseJsonFeed(rawText: string, source: FeedSource): ParsedFeedListing[]
           meta.title ||
           '',
       ),
-      200,
+      1000,
     );
     let description = clamp(
       String(
@@ -375,6 +499,7 @@ function parseJsonFeed(rawText: string, source: FeedSource): ParsedFeedListing[]
     const videoUrl = extractVideoUrl(item, externalUrl, `${description} ${JSON.stringify(item).slice(0, 1000)}`);
     const imageUrl = images[0] || getVideoThumbnail(videoUrl);
 
+    let title = rawTitleInput;
     // Fallback for completely unknown JSON schemas — display content directly!
     if (!title) {
       const formatted = formatUnknownObjectLines(item);
@@ -390,7 +515,7 @@ function parseJsonFeed(rawText: string, source: FeedSource): ParsedFeedListing[]
     }
 
     const externalIdRaw = String(item.id || item.externalId || item.sku || externalUrl || `${title}-${idx}`);
-    const combinedText = `${item.category || ''} ${title} ${description}`;
+    const rawCombined = `${item.category || ''} ${title} ${description}`;
     const cityRaw = String(
       item.city || item.location || item.region || item.area || item.neighborhood || item.address || '',
     );
@@ -400,6 +525,29 @@ function parseJsonFeed(rawText: string, source: FeedSource): ParsedFeedListing[]
       rawCurrency,
       `${title} ${description}`,
     );
+
+    // Clean glued scraped card text into readable title + detailed description
+    const looksGlued =
+      title.length > 75 ||
+      /\d{1,2}[-/]\d{1,2}[-/]20\d{2}/.test(title) ||
+      /(?:دردش|اتصل|0\d{4,}x+)/i.test(title) ||
+      /\d(?:جنيه|ج\.?س)/.test(title);
+    if (looksGlued) {
+      const spacedOriginal = cleanGluedClassifiedText(title);
+      if (!description) {
+        description = spacedOriginal;
+      } else if (!description.includes(spacedOriginal.slice(0, 20))) {
+        description = clamp(`${spacedOriginal}\n\n${cleanGluedClassifiedText(description)}`, 3000);
+      } else {
+        description = cleanGluedClassifiedText(description);
+      }
+      title = deriveCleanListingTitle(title, source.name);
+    } else {
+      title = clamp(title, 200);
+      if (description) description = clamp(cleanGluedClassifiedText(description), 3000);
+    }
+
+    const combinedText = `${rawCombined} ${title} ${description}`;
 
     const category = detectCategory(combinedText, source.defaultCategory || 'general');
     const listingType = detectListingType(

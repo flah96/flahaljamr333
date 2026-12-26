@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, ExternalLink, MapPin, Tag } from 'lucide-react';
 import { formatListingPrice, ListingCard } from '../components/ListingCard';
+import { ListingPlaceholder } from '../components/ListingPlaceholder';
 import { SeoHead } from '../components/SeoHead';
 import { SmartImage } from '../components/SmartImage';
 import { VideoEmbed } from '../components/VideoEmbed';
 import {
-  FALLBACK_LISTING_IMAGE,
   LISTING_CATEGORY_LABELS,
   LISTING_TYPE_LABELS,
   safeExternalHref,
@@ -127,6 +127,7 @@ export function ListingDetailPage() {
                       <SmartImage
                         src={allImages[0]}
                         alt={listing.title}
+                        fallbackNode={<ListingPlaceholder category={listing.category} />}
                         className="w-full h-full"
                       />
                     </div>
@@ -143,6 +144,7 @@ export function ListingDetailPage() {
                             <SmartImage
                               src={img}
                               alt={`${listing.title} - صورة ${idx + 2}`}
+                              fallbackNode={<ListingPlaceholder category={listing.category} compact />}
                               className="w-full h-full"
                             />
                           </a>
@@ -152,11 +154,7 @@ export function ListingDetailPage() {
                   </>
                 ) : (
                   <div className="aspect-[4/3] rounded overflow-hidden border border-[#E2E8F0] bg-[#F4F6F9]">
-                    <SmartImage
-                      src={FALLBACK_LISTING_IMAGE}
-                      alt={listing.title}
-                      className="w-full h-full"
-                    />
+                    <ListingPlaceholder category={listing.category} />
                   </div>
                 )}
               </div>

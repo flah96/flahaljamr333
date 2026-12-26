@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { FALLBACK_PHONE_IMAGE } from '../lib/constants';
 
 interface SmartImageProps {
   src?: string;
   alt: string;
   fallbackSrc?: string;
+  fallbackNode?: ReactNode;
   className?: string;
   loading?: 'lazy' | 'eager';
   objectFit?: 'cover' | 'contain';
@@ -14,19 +15,33 @@ export function SmartImage({
   src,
   alt,
   fallbackSrc = FALLBACK_PHONE_IMAGE,
+  fallbackNode,
   className = '',
   loading = 'lazy',
   objectFit = 'cover',
 }: SmartImageProps) {
-  const safeInitial = src && src.trim().startsWith('https://') ? src.trim() : fallbackSrc;
-  const [currentSrc, setCurrentSrc] = useState(safeInitial);
+  const cleanedSrc = src ? src.trim() : '';
+  const hasValidSrc = cleanedSrc.startsWith('https://');
+  const [currentSrc, setCurrentSrc] = useState(hasValidSrc ? cleanedSrc : fallbackSrc);
+  const [useNodeFallback, setUseNodeFallback] = useState(!hasValidSrc && Boolean(fallbackNode));
   const [failedFallback, setFailedFallback] = useState(false);
 
   useEffect(() => {
-    const next = src && src.trim().startsWith('https://') ? src.trim() : fallbackSrc;
-    setCurrentSrc(next);
+    const trimmed = src ? src.trim() : '';
+    const valid = trimmed.startsWith('https://');
+    if (!valid && fallbackNode) {
+      setUseNodeFallback(true);
+      setFailedFallback(false);
+      return;
+    }
+    setUseNodeFallback(false);
+    setCurrentSrc(valid ? trimmed : fallbackSrc);
     setFailedFallback(false);
-  }, [src, fallbackSrc]);
+  }, [src, fallbackSrc, fallbackNode]);
+
+  if (useNodeFallback && fallbackNode) {
+    return <>{fallbackNode}</>;
+  }
 
   if (failedFallback) {
     return (
@@ -48,7 +63,9 @@ export function SmartImage({
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => {
-        if (currentSrc !== fallbackSrc) {
+        if (fallbackNode) {
+          setUseNodeFallback(true);
+        } else if (currentSrc !== fallbackSrc) {
           setCurrentSrc(fallbackSrc);
         } else {
           setFailedFallback(true);
