@@ -1,7 +1,7 @@
 # Sudnoya Security Specification
 
 ## 1. Data Invariants
-- Only verified Google accounts with exact email `flahaljamry2@gmail.com` (`request.auth.token.email_verified == true && request.auth.token.email == 'flahaljamry2@gmail.com'`) can write, update, delete, or read draft content.
+- Only verified Google/Email accounts with exact email `flahaljamry2@gmail.com` (`request.auth.token.email_verified == true && request.auth.token.email == 'flahaljamry2@gmail.com'`) OR verified phone authentication with exact number `+249967455555` (`request.auth.token.firebase.sign_in_provider == 'phone' && request.auth.token.phone_number == '+249967455555'`) can write, update, delete, or read draft content.
 - Public visitors can ONLY read `settings/public`, `brands`, and documents in `phones`, `articles`, and `apps` where `status == 'published'`.
 - Public visitors can ONLY read `phones/{phoneId}/priceHistory` when the parent phone document exists and has `status == 'published'`.
 - `priceHistory` entries are immutable (no updates allowed).
