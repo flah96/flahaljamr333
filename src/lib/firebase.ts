@@ -63,8 +63,7 @@ export function handleFirestoreError(
 
 export type AdminCheckResult = 'authorized' | 'denied' | 'error';
 
-export async function verifyAdminAccess(emailVerified?: boolean): Promise<AdminCheckResult> {
-  if (!emailVerified) return 'denied';
+export async function verifyAdminAccess(): Promise<AdminCheckResult> {
   try {
     await getDocFromServer(doc(db, 'settings', 'admin-verify'));
     return 'authorized';
