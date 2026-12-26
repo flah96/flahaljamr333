@@ -3,8 +3,6 @@ import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-export const ADMIN_EMAIL = 'flah.king4@gmail.com';
-
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
@@ -63,8 +61,23 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-export function isAuthorizedAdmin(email?: string | null, emailVerified?: boolean): boolean {
-  return Boolean(emailVerified && email && email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+export type AdminCheckResult = 'authorized' | 'denied' | 'error';
+
+export async function verifyAdminAccess(emailVerified?: boolean): Promise<AdminCheckResult> {
+  if (!emailVerified) return 'denied';
+  try {
+    await getDocFromServer(doc(db, 'settings', 'admin-verify'));
+    return 'authorized';
+  } catch (error) {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code?: unknown }).code)
+        : '';
+    if (code === 'permission-denied' || code.includes('permission-denied')) {
+      return 'denied';
+    }
+    return 'error';
+  }
 }
 
 let connectionTested = false;

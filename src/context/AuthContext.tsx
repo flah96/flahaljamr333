@@ -11,7 +11,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { auth, googleProvider, isAuthorizedAdmin, testConnection } from '../lib/firebase';
+import { auth, googleProvider, testConnection, verifyAdminAccess } from '../lib/firebase';
 
 interface AuthContextValue {
   user: User | null;
@@ -27,26 +27,63 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
     void testConnection();
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (!active) return;
+      if (!currentUser) {
+        setUser(null);
+        setIsAdmin(false);
+        setAuthReady(true);
+        return;
+      }
+
+      setAuthReady(false);
+      const result = await verifyAdminAccess(currentUser.emailVerified);
+      if (!active) return;
+
+      if (result === 'authorized') {
+        setUser(currentUser);
+        setIsAdmin(true);
+        setAuthError(null);
+      } else if (result === 'denied') {
+        await signOut(auth);
+        if (!active) return;
+        setUser(null);
+        setIsAdmin(false);
+      } else {
+        setUser(currentUser);
+        setIsAdmin(false);
+        setAuthError('تعذر التحقق من صلاحية الحساب بسبب ضعف الاتصال. حاول مرة أخرى.');
+      }
       setAuthReady(true);
     });
-    return unsubscribe;
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
-
-  const isAdmin = isAuthorizedAdmin(user?.email, user?.emailVerified);
 
   const signInAdmin = async () => {
     setAuthError(null);
     try {
       const cred = await signInWithPopup(auth, googleProvider);
-      if (!isAuthorizedAdmin(cred.user.email, cred.user.emailVerified)) {
+      const result = await verifyAdminAccess(cred.user.emailVerified);
+      if (result === 'authorized') {
+        setUser(cred.user);
+        setIsAdmin(true);
+      } else if (result === 'denied') {
         await signOut(auth);
+        setUser(null);
+        setIsAdmin(false);
         setAuthError('عذراً، هذا الحساب غير مصرح له بإدارة سدنويا.');
+      } else {
+        setIsAdmin(false);
+        setAuthError('تعذر التحقق من صلاحية الحساب بسبب ضعف الاتصال. حاول مرة أخرى.');
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'تعذر تسجيل الدخول.';
@@ -60,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOutAdmin = async () => {
     setAuthError(null);
+    setIsAdmin(false);
     await signOut(auth);
   };
 

@@ -3,7 +3,6 @@ import { Database, LogOut, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
 import { useAuth } from '../context/AuthContext';
 import { useCatalog } from '../context/CatalogContext';
-import { ADMIN_EMAIL } from '../lib/firebase';
 import {
   defaultSettings,
   fetchAllAppsAdmin,
@@ -33,7 +32,7 @@ const TABS: { id: AdminTab; label: string }[] = [
 ];
 
 export function AdminPage() {
-  const { user, authReady, isAdmin, authError, signInAdmin, signOutAdmin } = useAuth();
+  const { authReady, isAdmin, authError, signInAdmin, signOutAdmin } = useAuth();
   const { refreshPublicCatalog } = useCatalog();
 
   const [tab, setTab] = useState<AdminTab>('phones');
@@ -122,11 +121,7 @@ export function AdminPage() {
             </div>
             <h1 className="text-2xl font-bold text-[#1E293B]">إدارة سدنويا</h1>
             <p className="text-sm text-[#5B6B7F] leading-relaxed">
-              الدخول متاح حصرياً عبر حساب Google المصرّح به (
-              <span className="font-latin text-[#0B3B60] font-bold" dir="ltr">
-                {ADMIN_EMAIL}
-              </span>
-              ) والمحمي بقواعد أمان Firestore.
+              الدخول متاح حصرياً عبر حساب المشرف المصرّح به والمحمي بقواعد أمان قاعدة البيانات.
             </p>
             {authError ? (
               <p role="alert" className="bg-[#FEF3F2] border border-[#FECDCA] rounded px-4 py-2.5 text-sm text-[#B42318] font-medium">
@@ -149,8 +144,8 @@ export function AdminPage() {
                 <h1 className="text-2xl font-bold text-[#1E293B]">
                   لوحة إدارة سدنويا
                 </h1>
-                <p className="text-xs sm:text-sm text-[#5B6B7F] mt-1 font-latin" dir="ltr">
-                  {user?.email}
+                <p className="text-xs sm:text-sm text-[#5B6B7F] mt-1">
+                  حساب المشرف المصرّح به
                 </p>
               </div>
 

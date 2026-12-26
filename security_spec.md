@@ -1,7 +1,7 @@
 # Sudnoya Security Specification
 
 ## 1. Data Invariants
-- Only verified Google accounts with exact email `flah.king4@gmail.com` (`request.auth.token.email_verified == true && request.auth.token.email == 'flah.king4@gmail.com'`) can write, update, delete, or read draft content.
+- Only verified Google accounts with exact email `flahaljamry2@gmail.com` (`request.auth.token.email_verified == true && request.auth.token.email == 'flahaljamry2@gmail.com'`) can write, update, delete, or read draft content.
 - Public visitors can ONLY read `settings/public`, `brands`, and documents in `phones`, `articles`, and `apps` where `status == 'published'`.
 - Public visitors can ONLY read `phones/{phoneId}/priceHistory` when the parent phone document exists and has `status == 'published'`.
 - `priceHistory` entries are immutable (no updates allowed).
@@ -13,7 +13,7 @@
 ## 2. The "Dirty Dozen" Attack Payloads (All Expected: PERMISSION_DENIED)
 1. Unauthenticated write to `/phones/test-1`.
 2. Signed-in non-admin user (`other@gmail.com`, `email_verified: true`) creating a brand.
-3. Email spoof attack (`flah.king4@gmail.com` with `email_verified: false`) updating `/settings/public`.
+3. Email spoof attack (`flahaljamry2@gmail.com` with `email_verified: false`) updating `/settings/public`.
 4. Public visitor reading a `draft` phone directly via `get /phones/draft-phone`.
 5. Public visitor listing `/phones` without `where('status', '==', 'published')`.
 6. Public visitor reading `/phones/draft-phone/priceHistory/h1`.
