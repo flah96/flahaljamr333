@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Download, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { searchFreeApps, type FetchedAppCandidate } from '../../lib/autoFetchService';
 import { deleteApp, saveApp } from '../../lib/firestoreService';
 import { sanitizeId, slugifyLatin } from '../../lib/format';
 import type { AppEntry, AppPlatform } from '../../types';
@@ -27,6 +28,47 @@ export function AdminAppsTab({ apps, onChanged, onNotify }: Props) {
   const [editing, setEditing] = useState<AppForm | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [searchingApp, setSearchingApp] = useState(false);
+  const [appCandidates, setAppCandidates] = useState<FetchedAppCandidate[]>([]);
+
+  const handleSearchApp = async () => {
+    const q = editing?.name.trim() || '';
+    if (!q) {
+      onNotify('أدخل اسم التطبيق أولاً ثم اضغط جلب.');
+      return;
+    }
+    setSearchingApp(true);
+    setAppCandidates([]);
+    try {
+      const results = await searchFreeApps(q);
+      if (results.length === 0) {
+        onNotify('لم يتم العثور على نتائج مطابقة لهذا التطبيق.');
+      } else {
+        setAppCandidates(results);
+      }
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر البحث عن التطبيق.');
+    } finally {
+      setSearchingApp(false);
+    }
+  };
+
+  const applyAppCandidate = (item: FetchedAppCandidate) => {
+    setEditing((curr) =>
+      curr
+        ? {
+            ...curr,
+            name: item.name,
+            category: item.category,
+            description: item.description,
+            iconUrl: item.iconUrl,
+            officialUrl: item.officialUrl,
+          }
+        : null,
+    );
+    setAppCandidates([]);
+    onNotify(`تمت تعبئة بيانات تطبيق ${item.name} تلقائياً.`);
+  };
 
   const openNew = () => {
     setIsNew(true);
@@ -117,19 +159,57 @@ export function AdminAppsTab({ apps, onChanged, onNotify }: Props) {
 
       {editing ? (
         <form onSubmit={handleSave} className="card-flat p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E2E8F0]">
             <h3 className="text-lg font-bold text-[#1E293B]">
               {isNew ? 'إضافة تطبيق جديد' : `تعديل: ${editing.name}`}
             </h3>
-            <button
-              type="button"
-              onClick={() => setEditing(null)}
-              className="btn-outline w-9 h-9 cursor-pointer"
-              aria-label="إغلاق"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleSearchApp()}
+                disabled={searchingApp}
+                className="btn-amber px-3.5 py-1.5 text-xs font-bold gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                {searchingApp ? 'جارٍ البحث...' : 'جلب بيانات التطبيق تلقائياً'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(null);
+                  setAppCandidates([]);
+                }}
+                className="btn-outline w-9 h-9 cursor-pointer"
+                aria-label="إغلاق"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
+
+          {appCandidates.length > 0 ? (
+            <div className="surface-muted p-3 space-y-2">
+              <p className="text-xs font-bold text-[#0B3B60]">اختر التطبيق المطابق لتعبئة الحقول فوراً:</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {appCandidates.map((item, idx) => (
+                  <button
+                    key={`${item.name}-${idx}`}
+                    type="button"
+                    onClick={() => applyAppCandidate(item)}
+                    className="bg-white border border-[#CBD5E1] hover:border-[#0B3B60] rounded p-2.5 flex items-center gap-2.5 text-right cursor-pointer"
+                  >
+                    {item.iconUrl ? (
+                      <img src={item.iconUrl} alt="" className="w-9 h-9 rounded shrink-0 object-cover" />
+                    ) : null}
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#1E293B] truncate">{item.name}</p>
+                      <p className="text-[11px] text-[#5B6B7F] truncate">{item.category}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <label className="space-y-1">

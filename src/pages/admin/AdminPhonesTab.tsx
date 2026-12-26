@@ -1,6 +1,12 @@
-import { useState } from 'react';
-import { Eye, History, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ClipboardPaste, Download, Eye, History, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { SmartImage } from '../../components/SmartImage';
+import {
+  fetchPhoneSpecsFromWikipedia,
+  isConfidentPhoneMatch,
+  searchWikipediaPhones,
+  type WikiSearchCandidate,
+} from '../../lib/autoFetchService';
 import { EMPTY_SPECS, FALLBACK_PHONE_IMAGE, SPEC_LABELS, USAGE_LABELS } from '../../lib/constants';
 import { deletePhone, fetchPriceHistory, savePhone } from '../../lib/firestoreService';
 import {
@@ -13,6 +19,11 @@ import {
   sanitizeId,
   slugifyLatin,
 } from '../../lib/format';
+import {
+  BULK_IMPORT_TEMPLATE_JSON,
+  parseBulkPhonesInput,
+  parsePastedPhoneSpecs,
+} from '../../lib/specParser';
 import type { Brand, Phone, PriceHistoryEntry, PriceSource, UsageTag } from '../../types';
 
 interface Props {
@@ -108,20 +119,296 @@ export function AdminPhonesTab({ phones, brands, exchangeRate, onChanged, onNoti
   const [historyEntries, setHistoryEntries] = useState<PriceHistoryEntry[]>([]);
   const [originalPriceKey, setOriginalPriceKey] = useState('');
 
+  // Auto-fetch from Wikipedia (single phone inside form)
+  const [wikiQuery, setWikiQuery] = useState('');
+  const [wikiSearching, setWikiSearching] = useState(false);
+  const [wikiFetching, setWikiFetching] = useState(false);
+  const [wikiCandidates, setWikiCandidates] = useState<WikiSearchCandidate[]>([]);
+
+  // Instant smart paste parser
+  const [showPasteBox, setShowPasteBox] = useState(false);
+  const [pasteText, setPasteText] = useState('');
+
+  // Bulk import panel
+  const [showBulkImport, setShowBulkImport] = useState(false);
+  const [bulkText, setBulkText] = useState('');
+  const [importingBulk, setImportingBulk] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Batch auto-fill empty drafts
+  const [batchStatus, setBatchStatus] = useState<string | null>(null);
+
   const visiblePhones = phones.filter((p) =>
     filterStatus === 'all' ? true : p.status === filterStatus,
+  );
+
+  const emptyDrafts = phones.filter(
+    (p) =>
+      p.status === 'draft' &&
+      !p.specs.display &&
+      !p.specs.processor &&
+      !p.specs.battery,
   );
 
   const openNew = () => {
     setIsNew(true);
     setEditing(emptyForm(brands[0]?.id || ''));
     setOriginalPriceKey('');
+    setWikiQuery('');
+    setWikiCandidates([]);
+    setShowPasteBox(false);
+    setPasteText('');
   };
 
   const openEdit = (p: Phone) => {
     setIsNew(false);
     setEditing(phoneToForm(p));
     setOriginalPriceKey(`${p.priceSource}|${p.usdPrice ?? ''}|${p.manualSdgPrice ?? ''}`);
+    setWikiQuery(p.name);
+    setWikiCandidates([]);
+    setShowPasteBox(false);
+    setPasteText('');
+  };
+
+  const handleWikiSearch = async () => {
+    const q = (wikiQuery || editing?.name || '').trim();
+    if (!q) {
+      onNotify('أدخل اسم الهاتف بالإنجليزية أولاً ثم اضغط بحث.');
+      return;
+    }
+    setWikiSearching(true);
+    setWikiCandidates([]);
+    try {
+      const results = await searchWikipediaPhones(q);
+      if (results.length === 0) {
+        onNotify('لم يتم العثور على نتائج مطابقة لهذا الهاتف في ويكيبيديا.');
+      } else {
+        setWikiCandidates(results);
+      }
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر البحث في ويكيبيديا.');
+    } finally {
+      setWikiSearching(false);
+    }
+  };
+
+  const handleWikiApply = async (candidate: WikiSearchCandidate) => {
+    if (!editing) return;
+    setWikiFetching(true);
+    try {
+      const data = await fetchPhoneSpecsFromWikipedia(candidate.title);
+      setEditing((curr) => {
+        if (!curr) return null;
+        const mergedImages = data.imageUrl
+          ? [
+              data.imageUrl,
+              ...parseCsvLines(curr.imagesText, 6, 500).filter((u) => u !== data.imageUrl),
+            ].slice(0, 6)
+          : parseCsvLines(curr.imagesText, 6, 500);
+        return {
+          ...curr,
+          name: curr.name || data.sourceTitle,
+          modelCode: data.modelCode || curr.modelCode,
+          releaseYear: data.releaseYear ? String(data.releaseYear) : curr.releaseYear,
+          imagesText: mergedImages.join('\n'),
+          summary: data.summary || curr.summary,
+          specs: {
+            ...curr.specs,
+            ...Object.fromEntries(
+              Object.entries(data.specs).filter(([, v]) => Boolean(v)),
+            ),
+          },
+        };
+      });
+      setWikiCandidates([]);
+      const count = Object.values(data.specs).filter(Boolean).length;
+      onNotify(`تم جلب ${count} مواصفة${data.imageUrl ? ' وصورة' : ''} من: ${data.sourceTitle}. راجعها ثم اضغط حفظ.`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر جلب مواصفات الهاتف.');
+    } finally {
+      setWikiFetching(false);
+    }
+  };
+
+  const handleApplyPastedSpecs = () => {
+    if (!editing) return;
+    if (!pasteText.trim()) {
+      onNotify('الصق نص المواصفات أولاً ثم اضغط استخراج.');
+      return;
+    }
+    const parsed = parsePastedPhoneSpecs(pasteText);
+    if (parsed.matchedFieldsCount === 0) {
+      onNotify('لم يتم التعرف على مواصفات في النص الملصوق. تأكد أن كل سطر بصيغة (الاسم: القيمة).');
+      return;
+    }
+    setEditing((curr) => {
+      if (!curr) return null;
+      const mergedImages = parsed.imageUrl
+        ? [
+            parsed.imageUrl,
+            ...parseCsvLines(curr.imagesText, 6, 500).filter((u) => u !== parsed.imageUrl),
+          ].slice(0, 6)
+        : parseCsvLines(curr.imagesText, 6, 500);
+      return {
+        ...curr,
+        name: curr.name || parsed.name || '',
+        modelCode: parsed.modelCode || curr.modelCode,
+        releaseYear: parsed.releaseYear ? String(parsed.releaseYear) : curr.releaseYear,
+        usdPrice: parsed.usdPrice ? String(parsed.usdPrice) : curr.usdPrice,
+        priceSource: parsed.usdPrice && curr.priceSource === 'none' ? 'auto' : curr.priceSource,
+        imagesText: mergedImages.join('\n'),
+        specs: {
+          ...curr.specs,
+          ...Object.fromEntries(
+            Object.entries(parsed.specs).filter(([, v]) => Boolean(v)),
+          ),
+        },
+      };
+    });
+    setShowPasteBox(false);
+    setPasteText('');
+    onNotify(`تم استخراج وتعبئة ${parsed.matchedFieldsCount} حقل تلقائياً. راجع البيانات ثم احفظ.`);
+  };
+
+  const handleBatchAutoFill = async () => {
+    if (emptyDrafts.length === 0) {
+      onNotify('لا توجد مسودات فارغة بحاجة لجلب تلقائي.');
+      return;
+    }
+    const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+    let updated = 0;
+    let skipped = 0;
+    for (let i = 0; i < emptyDrafts.length; i += 1) {
+      const p = emptyDrafts[i];
+      setBatchStatus(`جارٍ الجلب التلقائي: ${i + 1} من ${emptyDrafts.length} (${p.name})`);
+      try {
+        const candidates = await searchWikipediaPhones(p.name);
+        await sleep(300);
+        const best = candidates.find((c) => isConfidentPhoneMatch(p.name, c.title));
+        if (!best) {
+          skipped += 1;
+          continue;
+        }
+        const data = await fetchPhoneSpecsFromWikipedia(best.title);
+        await sleep(300);
+        if (Object.values(data.specs).filter(Boolean).length === 0) {
+          skipped += 1;
+          continue;
+        }
+        await savePhone(
+          {
+            id: p.id,
+            slug: p.slug,
+            brandId: p.brandId,
+            name: p.name,
+            modelCode: data.modelCode || p.modelCode,
+            status: 'draft',
+            isFeatured: p.isFeatured,
+            featuredOrder: p.featuredOrder,
+            usageTags: p.usageTags,
+            releaseYear: data.releaseYear || p.releaseYear,
+            images: data.imageUrl ? [data.imageUrl, ...p.images.filter((u) => u !== data.imageUrl)].slice(0, 6) : p.images,
+            imageAlt: p.imageAlt || p.name,
+            usdPrice: p.usdPrice,
+            manualSdgPrice: p.manualSdgPrice,
+            priceSource: p.priceSource,
+            summary: data.summary || p.summary,
+            specs: {
+              ...p.specs,
+              ...Object.fromEntries(
+                Object.entries(data.specs).filter(([, v]) => Boolean(v)),
+              ),
+            },
+            pros: p.pros,
+            cons: p.cons,
+            alternativePhoneIds: p.alternativePhoneIds,
+          },
+          false,
+          { recordPriceHistory: false, exchangeRate },
+        );
+        updated += 1;
+      } catch {
+        skipped += 1;
+      }
+    }
+    setBatchStatus(null);
+    await onChanged();
+    onNotify(`انتهى الجلب التلقائي: تم تحديث ${updated} مسودة بنجاح، وتخطي ${skipped} لعدم تطابق دقيق.`);
+  };
+
+  const handleBulkFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setBulkText(reader.result);
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  };
+
+  const handleBulkImportSubmit = async () => {
+    if (!bulkText.trim()) {
+      onNotify('الصق البيانات أو ارفع ملفاً أولاً.');
+      return;
+    }
+    if (brands.length === 0) {
+      onNotify('أضف الشركات أولاً قبل استيراد الهواتف.');
+      return;
+    }
+    setImportingBulk(true);
+    try {
+      const rows = parseBulkPhonesInput(bulkText, brands);
+      if (rows.length === 0) {
+        onNotify('لم يتم العثور على هواتف صالحة للاستيراد.');
+        return;
+      }
+      const existingIds = new Set(phones.map((p) => p.id));
+      let savedCount = 0;
+      for (const row of rows) {
+        const isNewRow = !existingIds.has(row.id);
+        await savePhone(
+          {
+            id: row.id,
+            slug: row.slug,
+            brandId: row.brandId,
+            name: row.name,
+            modelCode: row.modelCode,
+            status: row.status,
+            isFeatured: false,
+            featuredOrder: phones.length + savedCount + 1,
+            usageTags: row.usageTags,
+            releaseYear: row.releaseYear,
+            images: row.imageUrl ? [row.imageUrl] : [],
+            imageAlt: row.name,
+            usdPrice: row.usdPrice,
+            manualSdgPrice: row.manualSdgPrice,
+            priceSource: row.priceSource,
+            summary: row.summary,
+            specs: { ...EMPTY_SPECS, ...row.specs },
+            pros: [],
+            cons: [],
+            alternativePhoneIds: [],
+          },
+          isNewRow,
+          {
+            recordPriceHistory: row.priceSource !== 'none',
+            exchangeRate,
+            note: 'استيراد جماعي من الإدارة',
+          },
+        );
+        existingIds.add(row.id);
+        savedCount += 1;
+      }
+      setBulkText('');
+      setShowBulkImport(false);
+      await onChanged();
+      onNotify(`تم استيراد وحفظ ${savedCount} هاتف بنجاح.`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر تحليل ملف الاستيراد. تحقق من التنسيق.');
+    } finally {
+      setImportingBulk(false);
+    }
   };
 
   const toggleUsage = (tag: UsageTag) => {
@@ -277,16 +564,122 @@ export function AdminPhonesTab({ phones, brands, exchangeRate, onChanged, onNoti
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={openNew}
-          disabled={brands.length === 0}
-          className="btn-primary px-5 py-2 text-sm font-bold gap-2 cursor-pointer disabled:opacity-50"
-        >
-          <Plus className="w-4 h-4" />
-          إضافة هاتف
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {emptyDrafts.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => void handleBatchAutoFill()}
+              disabled={Boolean(batchStatus)}
+              className="btn-amber px-4 py-2 text-xs sm:text-sm font-bold gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="w-4 h-4" />
+              {batchStatus ? 'جارٍ الجلب...' : `جلب مواصفات ${emptyDrafts.length} مسودة تلقائياً`}
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => setShowBulkImport((v) => !v)}
+            disabled={brands.length === 0}
+            className="btn-outline px-4 py-2 text-xs sm:text-sm font-bold gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <Upload className="w-4 h-4" />
+            استيراد جماعي
+          </button>
+
+          <button
+            type="button"
+            onClick={openNew}
+            disabled={brands.length === 0}
+            className="btn-primary px-5 py-2 text-xs sm:text-sm font-bold gap-2 cursor-pointer disabled:opacity-50"
+          >
+            <Plus className="w-4 h-4" />
+            إضافة هاتف
+          </button>
+        </div>
       </div>
+
+      {batchStatus ? (
+        <div
+          role="status"
+          className="bg-[#FFF3DC] border border-[#F29C1F]/40 rounded px-4 py-3 text-sm font-bold text-[#8C5100]"
+        >
+          {batchStatus}
+        </div>
+      ) : null}
+
+      {showBulkImport ? (
+        <div className="card-flat p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+            <div>
+              <h3 className="text-base font-bold text-[#1E293B]">استيراد جماعي للهواتف</h3>
+              <p className="text-xs text-[#5B6B7F] mt-1">
+                الصق قائمة بصيغة جدول (الاسم، الشركة، السعر بالدولار، الشاشة، المعالج، الرام، التخزين، البطارية، الشحن) أو ملف بيانات منسق.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowBulkImport(false)}
+              className="btn-outline w-9 h-9 cursor-pointer"
+              aria-label="إغلاق الاستيراد"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setBulkText(BULK_IMPORT_TEMPLATE_JSON)}
+              className="btn-outline px-3.5 py-1.5 text-xs font-bold cursor-pointer"
+            >
+              إدراج نموذج جاهز
+            </button>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="btn-outline px-3.5 py-1.5 text-xs font-bold gap-1.5 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              رفع ملف من الجهاز
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,.csv,.tsv,.txt"
+              onChange={handleBulkFile}
+              className="hidden"
+            />
+          </div>
+
+          <textarea
+            rows={7}
+            dir="ltr"
+            value={bulkText}
+            onChange={(e) => setBulkText(e.target.value)}
+            placeholder="Samsung Galaxy A56 5G, Samsung, 449, 6.7 Super AMOLED, Exynos 1580, 8GB, 128GB, 5000 mAh, 45W"
+            className="input-flat w-full p-3 text-xs font-latin"
+          />
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void handleBulkImportSubmit()}
+              disabled={importingBulk}
+              className="btn-primary px-6 py-2 text-sm font-bold cursor-pointer disabled:opacity-50"
+            >
+              {importingBulk ? 'جارٍ الاستيراد...' : 'تنفيذ الاستيراد الجماعي'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowBulkImport(false)}
+              className="btn-outline px-4 py-2 text-sm font-bold cursor-pointer"
+            >
+              إلغاء
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {editing ? (
         <form
@@ -305,6 +698,98 @@ export function AdminPhonesTab({ phones, brands, exchangeRate, onChanged, onNoti
             >
               <X className="w-4 h-4" />
             </button>
+          </div>
+
+          {/* Quick auto-fill tools */}
+          <div className="surface-muted p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-sm font-bold text-[#0B3B60]">
+                تعبئة تلقائية سريعة (بدون إدخال يدوي)
+              </h4>
+              <button
+                type="button"
+                onClick={() => setShowPasteBox((v) => !v)}
+                className="btn-outline px-3 py-1.5 text-xs font-bold gap-1.5 cursor-pointer"
+              >
+                <ClipboardPaste className="w-3.5 h-3.5" />
+                {showPasteBox ? 'إخفاء صندوق اللصق' : 'تعبئة فورية باللصق'}
+              </button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                dir="ltr"
+                value={wikiQuery}
+                onChange={(e) => setWikiQuery(e.target.value)}
+                placeholder="Samsung Galaxy A55 5G"
+                className="input-flat flex-1 px-3.5 py-2 text-sm font-latin bg-white"
+              />
+              <button
+                type="button"
+                onClick={() => void handleWikiSearch()}
+                disabled={wikiSearching || wikiFetching}
+                className="btn-amber px-4 py-2 text-xs sm:text-sm font-bold gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+              >
+                <Download className="w-4 h-4" />
+                {wikiSearching
+                  ? 'جارٍ البحث...'
+                  : wikiFetching
+                    ? 'جارٍ الجلب...'
+                    : 'جلب تلقائي من ويكيبيديا'}
+              </button>
+            </div>
+
+            {wikiCandidates.length > 0 ? (
+              <div className="space-y-1.5">
+                <p className="text-xs font-bold text-[#1E293B]">
+                  اختر الهاتف المطابق لتعبئة المواصفات والصورة تلقائياً:
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {wikiCandidates.map((cand) => (
+                    <button
+                      key={cand.pageid}
+                      type="button"
+                      disabled={wikiFetching}
+                      onClick={() => void handleWikiApply(cand)}
+                      className="bg-white border border-[#CBD5E1] hover:border-[#0B3B60] rounded p-2.5 text-right cursor-pointer disabled:opacity-50"
+                    >
+                      <p className="text-xs font-bold text-[#0B3B60] font-latin" dir="ltr">
+                        {cand.title}
+                      </p>
+                      {cand.snippet ? (
+                        <p className="text-[11px] text-[#5B6B7F] line-clamp-2 mt-0.5" dir="ltr">
+                          {cand.snippet}
+                        </p>
+                      ) : null}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {showPasteBox ? (
+              <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
+                <p className="text-xs text-[#5B6B7F]">
+                  انسخ جدول مواصفات الهاتف من أي موقع (عربي أو إنجليزي) والصقه هنا لاستخراج الحقول تلقائياً:
+                </p>
+                <textarea
+                  rows={5}
+                  value={pasteText}
+                  onChange={(e) => setPasteText(e.target.value)}
+                  placeholder="الشاشة: 6.7 AMOLED 120Hz&#10;المعالج: Snapdragon 7 Gen 3&#10;البطارية: 5000 mAh&#10;الشحن: 67W"
+                  className="input-flat w-full p-3 text-xs bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPastedSpecs}
+                  className="btn-primary px-4 py-2 text-xs font-bold gap-1.5 cursor-pointer"
+                >
+                  <ClipboardPaste className="w-3.5 h-3.5" />
+                  استخراج وتعبئة الحقول فوراً
+                </button>
+              </div>
+            ) : null}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { Download, RefreshCw } from 'lucide-react';
+import { fetchUsdToSdgRate } from '../../lib/autoFetchService';
 import { bulkUpdateExchangeRate } from '../../lib/firestoreService';
 import { computePhoneSdgPrice, formatNumber, formatSdg, formatUsd } from '../../lib/format';
 import type { Phone, SiteSettings } from '../../types';
@@ -17,6 +18,23 @@ export function AdminPricingTab({ phones, settings, onChanged, onNotify }: Props
   );
   const [note, setNote] = useState('');
   const [updating, setUpdating] = useState(false);
+  const [fetchingRate, setFetchingRate] = useState(false);
+  const [fetchedSourceNote, setFetchedSourceNote] = useState('');
+
+  const handleFetchRate = async () => {
+    setFetchingRate(true);
+    try {
+      const res = await fetchUsdToSdgRate();
+      setRateInput(String(res.rate));
+      setNote('جلب تلقائي للسعر الرسمي العالمي');
+      setFetchedSourceNote(`تم الجلب من ${res.provider} (${res.rate} ج.س) — يمكنك تعديله لسعر السوق قبل الاعتماد.`);
+      onNotify(`تم جلب سعر الصرف الرسمي العالمي: ${res.rate} ج.س مقابل الدولار.`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر جلب سعر الصرف تلقائياً.');
+    } finally {
+      setFetchingRate(false);
+    }
+  };
 
   const parsedRate = useMemo(() => {
     const num = Number(rateInput.replace(/,/g, '').trim());
@@ -57,13 +75,30 @@ export function AdminPricingTab({ phones, settings, onChanged, onNotify }: Props
   return (
     <div className="space-y-5">
       <form onSubmit={handleBulkUpdate} className="card-flat p-5 sm:p-6 space-y-4">
-        <div>
-          <h3 className="text-lg font-bold text-[#1E293B]">تحديث سعر الصرف الجماعي</h3>
-          <p className="text-sm text-[#5B6B7F] mt-1">
-            يُضرب سعر الصرف في سعر الدولار لكل الهواتف المضبوطة على «محسوب تلقائياً»، ويُسجّل إدخال
-            جديد في سجل الأسعار دون المساس بالهواتف المسعّرة يدوياً.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-bold text-[#1E293B]">تحديث سعر الصرف الجماعي</h3>
+            <p className="text-sm text-[#5B6B7F] mt-1">
+              يُضرب سعر الصرف في سعر الدولار لكل الهواتف المضبوطة على «محسوب تلقائياً»، ويُسجّل إدخال
+              جديد في سجل الأسعار دون المساس بالهواتف المسعّرة يدوياً.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleFetchRate()}
+            disabled={fetchingRate}
+            className="btn-amber px-4 py-2 text-xs sm:text-sm font-bold gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+          >
+            <Download className="w-4 h-4" />
+            <span>{fetchingRate ? 'جارٍ الجلب...' : 'جلب سعر الصرف العالمي اليوم'}</span>
+          </button>
         </div>
+
+        {fetchedSourceNote ? (
+          <p className="bg-[#FFF3DC] border border-[#F29C1F]/40 rounded px-3.5 py-2 text-xs text-[#8C5100] font-medium">
+            {fetchedSourceNote}
+          </p>
+        ) : null}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="space-y-1.5">

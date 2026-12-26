@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Download, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { SmartImage } from '../../components/SmartImage';
+import { fetchBrandInfoFromWikipedia } from '../../lib/autoFetchService';
 import { deleteBrand, saveBrand } from '../../lib/firestoreService';
 import { sanitizeId, slugifyLatin } from '../../lib/format';
 import type { Brand } from '../../types';
@@ -27,6 +28,32 @@ export function AdminBrandsTab({ brands, onChanged, onNotify }: Props) {
   const [editing, setEditing] = useState<BrandForm | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [fetchingBrand, setFetchingBrand] = useState(false);
+
+  const handleAutoFetchBrand = async () => {
+    if (!editing || !editing.name.trim()) {
+      onNotify('أدخل اسم الشركة بالإنجليزية أولاً ثم اضغط جلب.');
+      return;
+    }
+    setFetchingBrand(true);
+    try {
+      const info = await fetchBrandInfoFromWikipedia(editing.name);
+      setEditing((curr) =>
+        curr
+          ? {
+              ...curr,
+              logoUrl: info.logoUrl || curr.logoUrl,
+              description: info.description || curr.description,
+            }
+          : null,
+      );
+      onNotify(`تم جلب بيانات الشركة تلقائياً من: ${info.sourceTitle}`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'تعذر جلب بيانات الشركة.');
+    } finally {
+      setFetchingBrand(false);
+    }
+  };
 
   const openNew = () => {
     setIsNew(true);
@@ -113,18 +140,29 @@ export function AdminBrandsTab({ brands, onChanged, onNotify }: Props) {
 
       {editing ? (
         <form onSubmit={handleSave} className="card-flat p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E2E8F0]">
             <h3 className="text-lg font-bold text-[#1E293B]">
               {isNew ? 'إضافة شركة جديدة' : `تعديل: ${editing.name}`}
             </h3>
-            <button
-              type="button"
-              onClick={() => setEditing(null)}
-              className="btn-outline w-9 h-9 cursor-pointer"
-              aria-label="إغلاق"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleAutoFetchBrand()}
+                disabled={fetchingBrand}
+                className="btn-amber px-3.5 py-1.5 text-xs font-bold gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                {fetchingBrand ? 'جارٍ الجلب...' : 'جلب الشعار والوصف تلقائياً'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="btn-outline w-9 h-9 cursor-pointer"
+                aria-label="إغلاق"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
