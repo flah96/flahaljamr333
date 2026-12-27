@@ -23,9 +23,15 @@ import type {
   ListingCurrency,
   ListingType,
 } from '../types';
+import { LISTING_CATEGORIES } from './constants';
 import type { ParsedFeedListing } from './feedSyncService';
 import { db, handleFirestoreError, OperationType } from './firebase';
 import { sanitizeId } from './format';
+
+// التصنيفات القديمة المحفوظة في قاعدة البيانات تظهر ضمن «مواد عامة»
+function toCategory(value: unknown): ListingCategory {
+  return LISTING_CATEGORIES.includes(value as ListingCategory) ? (value as ListingCategory) : 'general';
+}
 
 function safeHttpsUrl(url: string | undefined): string {
   const trimmed = (url || '').trim();
@@ -38,7 +44,7 @@ function mapFeedSource(id: string, d: Record<string, unknown>): FeedSource {
     name: String(d.name || ''),
     feedUrl: String(d.feedUrl || ''),
     format: (d.format as FeedFormat) || 'auto',
-    defaultCategory: (d.defaultCategory as ListingCategory) || 'products',
+    defaultCategory: toCategory(d.defaultCategory),
     defaultType: (d.defaultType as FeedDefaultType) || 'auto',
     defaultCity: String(d.defaultCity || ''),
     autoPublish: Boolean(d.autoPublish),
@@ -73,7 +79,7 @@ function mapListing(id: string, d: Record<string, unknown>): Listing {
     externalUrl: String(d.externalUrl || ''),
     title: String(d.title || ''),
     description: String(d.description || ''),
-    category: (d.category as ListingCategory) || 'general',
+    category: toCategory(d.category),
     listingType: (d.listingType as ListingType) || 'post',
     city: String(d.city || 'مدن أخرى'),
     price: typeof d.price === 'number' && Number.isFinite(d.price) ? d.price : null,

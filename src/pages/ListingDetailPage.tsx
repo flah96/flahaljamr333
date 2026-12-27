@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, ExternalLink, MapPin, Tag } from 'lucide-react';
-import { formatListingPrice, ListingCard } from '../components/ListingCard';
+import { ArrowRight, ExternalLink, Tag } from 'lucide-react';
+import { ListingCard } from '../components/ListingCard';
 import { ListingPlaceholder } from '../components/ListingPlaceholder';
 import { SeoHead } from '../components/SeoHead';
 import { SmartImage } from '../components/SmartImage';
 import { VideoEmbed } from '../components/VideoEmbed';
 import {
   LISTING_CATEGORY_LABELS,
-  LISTING_TYPE_LABELS,
   safeExternalHref,
 } from '../lib/constants';
 import { formatArabicDate } from '../lib/format';
@@ -45,7 +44,7 @@ export function ListingDetailPage() {
               .filter(
                 (x) =>
                   x.id !== item.id &&
-                  (x.category === item.category || x.city === item.city),
+                  x.category === item.category,
               )
               .slice(0, 4),
           );
@@ -66,7 +65,7 @@ export function ListingDetailPage() {
     return (
       <div className="sudnoya-container py-10">
         <div className="card-flat p-8 text-center text-[#5B6B7F]">
-          جارٍ تحميل تفاصيل الإعلان...
+          جارٍ تحميل تفاصيل المحتوى...
         </div>
       </div>
     );
@@ -76,12 +75,12 @@ export function ListingDetailPage() {
     return (
       <div className="sudnoya-container py-10">
         <div className="card-flat p-8 text-center space-y-4 max-w-lg mx-auto">
-          <h1 className="text-xl font-bold text-[#1E293B]">الإعلان غير موجود</h1>
+          <h1 className="text-xl font-bold text-[#1E293B]">المحتوى غير موجود</h1>
           <p className="text-sm text-[#5B6B7F]">
-            قد يكون هذا الإعلان أُزيل أو لم يعد متاحاً.
+            قد يكون هذا المحتوى أُزيل أو لم يعد متاحاً.
           </p>
           <Link to="/listings" className="btn-primary px-5 py-2 text-sm font-bold">
-            العودة إلى الإعلانات
+            العودة إلى المحتوى
           </Link>
         </div>
       </div>
@@ -93,8 +92,6 @@ export function ListingDetailPage() {
     ...(listing.imageUrl ? [listing.imageUrl] : []),
     ...(listing.mediaUrls || []).filter((u) => u && u !== listing.imageUrl),
   ];
-  const showPrice =
-    listing.listingType !== 'post' || (listing.price !== null && listing.price > 0);
   const hasVideo = Boolean(listing.videoUrl);
 
   return (
@@ -108,7 +105,7 @@ export function ListingDetailPage() {
         <nav aria-label="مسار التنقل" className="text-xs text-[#5B6B7F] flex flex-wrap items-center gap-2">
           <Link to="/" className="hover:text-[#0B3B60]">الرئيسية</Link>
           <span aria-hidden="true">/</span>
-          <Link to="/listings" className="hover:text-[#0B3B60]">الإعلانات والمنشورات</Link>
+          <Link to="/listings" className="hover:text-[#0B3B60]">المحتوى والمنشورات</Link>
           <span aria-hidden="true">/</span>
           <span className="text-[#1E293B] font-medium truncate max-w-xs">{listing.title}</span>
         </nav>
@@ -118,121 +115,54 @@ export function ListingDetailPage() {
             <VideoEmbed url={listing.videoUrl} title={listing.title} />
           ) : null}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {!hasVideo || allImages.length > 0 ? (
-              <div className={hasVideo ? 'lg:col-span-5 space-y-3' : 'lg:col-span-5 space-y-3'}>
-                {allImages.length > 0 ? (
-                  <>
-                    <div className="aspect-[4/3] rounded overflow-hidden border border-[#E2E8F0] bg-[#F4F6F9]">
-                      <SmartImage
-                        src={allImages[0]}
-                        alt={listing.title}
-                        fallbackNode={<ListingPlaceholder category={listing.category} />}
-                        className="w-full h-full"
-                      />
-                    </div>
-                    {allImages.length > 1 ? (
-                      <div className="grid grid-cols-3 gap-2">
-                        {allImages.slice(1).map((img, idx) => (
-                          <a
-                            key={`${img}-${idx}`}
-                            href={img}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="aspect-[4/3] rounded overflow-hidden border border-[#E2E8F0] bg-[#F4F6F9] hover:border-[#0B3B60]"
-                          >
-                            <SmartImage
-                              src={img}
-                              alt={`${listing.title} - صورة ${idx + 2}`}
-                              fallbackNode={<ListingPlaceholder category={listing.category} compact />}
-                              className="w-full h-full"
-                            />
-                          </a>
-                        ))}
-                      </div>
-                    ) : null}
-                  </>
-                ) : (
-                  <div className="aspect-[4/3] rounded overflow-hidden border border-[#E2E8F0] bg-[#F4F6F9]">
-                    <ListingPlaceholder category={listing.category} />
-                  </div>
-                )}
-              </div>
+          <div className="flex flex-col gap-4">
+            <span className="self-start px-3 py-1 rounded text-xs font-bold bg-[#E8F1F8] text-[#0B3B60] inline-flex items-center gap-1">
+              <Tag className="w-3.5 h-3.5" />
+              {LISTING_CATEGORY_LABELS[listing.category]}
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1E293B] leading-snug">{listing.title}</h1>
+            {listing.publishedAt || listing.updatedAt ? (
+              <p className="text-xs text-[#5B6B7F]">
+                {formatArabicDate(listing.publishedAt || listing.updatedAt)}
+              </p>
+            ) : null}
+            {listing.description ? (
+              <p className="text-sm sm:text-base text-[#334155] leading-relaxed whitespace-pre-line">
+                {listing.description}
+              </p>
             ) : null}
 
-            <div className={`${!hasVideo || allImages.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'} flex flex-col gap-4`}>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded text-xs font-bold bg-[#0B3B60] text-white">
-                  {LISTING_TYPE_LABELS[listing.listingType]}
-                </span>
-                <span className="px-3 py-1 rounded text-xs font-bold bg-[#E8F1F8] text-[#0B3B60] inline-flex items-center gap-1">
-                  <Tag className="w-3.5 h-3.5" />
-                  {LISTING_CATEGORY_LABELS[listing.category]}
-                </span>
-                <span className="px-3 py-1 rounded text-xs font-bold bg-[#FFF3DC] text-[#8C5100] inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  {listing.city}
-                </span>
-              </div>
+            {/* أوراق العمل: الصورة كاملة دون قص، والضغط يفتحها بالحجم الأصلي */}
+            {allImages.map((img, idx) => (
+              <a key={img} href={img} target="_blank" rel="noopener noreferrer" className="block">
+                <SmartImage
+                  src={img}
+                  alt={`${listing.title} - صورة ${idx + 1}`}
+                  fallbackNode={<ListingPlaceholder category={listing.category} />}
+                  objectFit="contain"
+                  className="w-full h-auto rounded border border-[#E2E8F0]"
+                />
+              </a>
+            ))}
 
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#1E293B] leading-snug">
-                {listing.title}
-              </h1>
-
-              {showPrice ? (
-                <p className="text-2xl font-bold text-[#0B3B60] tabular-nums">
-                  {formatListingPrice(listing.price, listing.currency)}
-                </p>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {safeHref ? (
+                <a href={safeHref} target="_blank" rel="noopener noreferrer" className="btn-amber px-6 py-2.5 text-sm font-bold gap-2">
+                  <span>فتح الرابط</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
               ) : null}
-
-              <div className="surface-muted p-4 space-y-2 text-sm text-[#334155]">
-                <p>
-                  <span className="text-[#5B6B7F]">المصدر: </span>
-                  <span className="font-bold text-[#1E293B]">{listing.sourceName}</span>
-                </p>
-                {listing.publishedAt || listing.updatedAt ? (
-                  <p>
-                    <span className="text-[#5B6B7F]">تاريخ التحديث: </span>
-                    <span className="font-bold tabular-nums">
-                      {formatArabicDate(listing.publishedAt || listing.updatedAt)}
-                    </span>
-                  </p>
-                ) : null}
-              </div>
-
-              {listing.description ? (
-                <div className="space-y-2">
-                  <h2 className="text-base font-bold text-[#1E293B]">التفاصيل</h2>
-                  <p className="text-sm sm:text-base text-[#334155] leading-relaxed whitespace-pre-line">
-                    {listing.description}
-                  </p>
-                </div>
-              ) : null}
-
-              <div className="flex flex-wrap items-center gap-3 pt-2 mt-auto">
-                {safeHref ? (
-                  <a
-                    href={safeHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-amber px-6 py-2.5 text-sm font-bold gap-2"
-                  >
-                    <span>الانتقال للمصدر الأصلي</span>
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                ) : null}
-                <Link to="/listings" className="btn-outline px-5 py-2.5 text-sm font-bold gap-1.5">
-                  <ArrowRight className="w-4 h-4" />
-                  العودة للإعلانات
-                </Link>
-              </div>
+              <Link to="/listings" className="btn-outline px-5 py-2.5 text-sm font-bold gap-1.5">
+                <ArrowRight className="w-4 h-4" />
+                العودة للمكتبة
+              </Link>
             </div>
           </div>
         </article>
 
         {related.length > 0 ? (
           <section className="space-y-4">
-            <h2 className="text-xl font-bold text-[#1E293B]">محتوى وإعلانات مشابهة</h2>
+            <h2 className="text-xl font-bold text-[#1E293B]">محتوى وعناصر مشابهة</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {related.map((item) => (
                 <ListingCard key={item.id} listing={item} />

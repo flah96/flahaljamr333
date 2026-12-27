@@ -16,26 +16,26 @@ export function Footer() {
               <span>سدنويا</span>
             </Link>
             <p className="text-sm text-white/80 leading-relaxed max-w-xs">
-              منصة سودانية خفيفة ومجانية لعرض إعلانات البيع والإيجار والخدمات مصنّفة حسب المدينة والسعر من مصادر التغذية الرسمية.
+              مكتبة سودانية مجانية للكتب وأوراق العمل والفيديوهات التعليمية.
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
             <h3 className="text-sm font-bold text-[#F29C1F] mb-1">الأقسام</h3>
             <Link to="/listings" className="text-sm text-white/85 hover:text-white">
-              كل الإعلانات
+              المكتبة كاملة
             </Link>
-            <Link to="/listings?category=realestate" className="text-sm text-white/85 hover:text-white">
-              عقارات
+            <Link to="/listings?category=p6" className="text-sm text-white/85 hover:text-white">
+              السادس الابتدائي
             </Link>
-            <Link to="/listings?category=cars" className="text-sm text-white/85 hover:text-white">
-              سيارات
+            <Link to="/listings?category=m3" className="text-sm text-white/85 hover:text-white">
+              الثالث المتوسط
             </Link>
-            <Link to="/listings?category=electronics" className="text-sm text-white/85 hover:text-white">
-              هواتف وإلكترونيات
+            <Link to="/listings?category=s3" className="text-sm text-white/85 hover:text-white">
+              الثالث الثانوي
             </Link>
-            <Link to="/listings?category=services" className="text-sm text-white/85 hover:text-white">
-              خدمات
+            <Link to="/listings?category=exams" className="text-sm text-white/85 hover:text-white">
+              امتحانات الشهادة
             </Link>
           </div>
 
@@ -54,7 +54,7 @@ export function Footer() {
         </div>
 
         <div className="pt-5 text-center sm:text-right text-xs text-white/75 tabular-nums">
-          © {year} سدنويا — دليل إعلانات وخدمات السودان
+          © {year} سدنويا — المكتبة التعليمية السودانية
         </div>
       </div>
     </footer>

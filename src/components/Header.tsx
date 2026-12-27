@@ -3,11 +3,11 @@ import { Link, useLocation } from 'react-router-dom';
 import { Compass, Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
-  { to: '/listings', label: 'كل الإعلانات' },
-  { to: '/listings?category=realestate', label: 'عقارات' },
-  { to: '/listings?category=cars', label: 'سيارات' },
-  { to: '/listings?category=electronics', label: 'إلكترونيات' },
-  { to: '/listings?category=services', label: 'خدمات' },
+  { to: '/listings', label: 'المكتبة' },
+  { to: '/listings?category=p6', label: 'السادس الابتدائي' },
+  { to: '/listings?category=m3', label: 'الثالث المتوسط' },
+  { to: '/listings?category=s3', label: 'الثالث الثانوي' },
+  { to: '/listings?category=exams', label: 'الامتحانات' },
 ];
 
 export function Header() {
@@ -77,10 +77,10 @@ export function Header() {
           {/* Left action button + mobile toggle */}
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              to="/listings?type=rent"
+              to="/listings"
               className="hidden md:inline-flex btn-primary px-5 py-2 text-sm font-bold whitespace-nowrap"
             >
-              إعلانات الإيجار
+              تصفح المكتبة
             </Link>
             <button
               type="button"
@@ -162,10 +162,10 @@ export function Header() {
 
             <div className="mt-auto pt-3">
               <Link
-                to="/listings?type=rent"
+                to="/listings"
                 className="w-full btn-primary py-3 px-4 font-bold text-sm"
               >
-                إعلانات الإيجار
+                تصفح المكتبة
               </Link>
             </div>
           </aside>

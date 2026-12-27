@@ -6,20 +6,16 @@ import {
   Image as ImageIcon,
   Pencil,
   Play,
-  Plus,
   Trash2,
   Video,
   X,
 } from 'lucide-react';
-import { formatListingPrice } from '../../components/ListingCard';
 import { ListingPlaceholder } from '../../components/ListingPlaceholder';
 import { SmartImage } from '../../components/SmartImage';
 import { VideoEmbed } from '../../components/VideoEmbed';
 import {
   LISTING_CATEGORIES,
   LISTING_CATEGORY_LABELS,
-  LISTING_TYPE_LABELS,
-  SUDAN_CITIES,
 } from '../../lib/constants';
 import { sanitizeId } from '../../lib/format';
 import { getVideoThumbnail } from '../../lib/mediaUtils';
@@ -54,25 +50,7 @@ interface ListingForm {
   status: 'draft' | 'published';
 }
 
-function emptyListingForm(preset: 'listing' | 'post' | 'image' | 'video' = 'post'): ListingForm {
-  if (preset === 'listing') {
-    return {
-      id: '',
-      sourceName: 'سدنويا',
-      externalUrl: '',
-      title: '',
-      description: '',
-      category: 'realestate',
-      listingType: 'sale',
-      city: 'الخرطوم',
-      price: '',
-      currency: 'SDG',
-      imageUrl: '',
-      videoUrl: '',
-      extraImagesText: '',
-      status: 'published',
-    };
-  }
+function emptyListingForm(preset: 'post' | 'image' | 'video' = 'post'): ListingForm {
   return {
     id: '',
     sourceName: 'سدنويا',
@@ -103,7 +81,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
   const [filterStatus, setFilterStatus] = useState<'all' | 'published' | 'draft'>('all');
   const [editing, setEditing] = useState<ListingForm | null>(null);
   const [isNew, setIsNew] = useState(false);
-  const [formMode, setFormMode] = useState<'listing' | 'post' | 'image' | 'video'>('post');
+  const [formMode, setFormMode] = useState<'post' | 'image' | 'video'>('post');
   const [saving, setSaving] = useState(false);
   const [publishingId, setPublishingId] = useState<string | null>(null);
   const [publishingAll, setPublishingAll] = useState(false);
@@ -113,7 +91,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
   );
   const drafts = listings.filter((l) => l.status === 'draft');
 
-  const openNew = (preset: 'listing' | 'post' | 'image' | 'video') => {
+  const openNew = (preset: 'post' | 'image' | 'video') => {
     setFormMode(preset);
     setIsNew(true);
     setEditing(emptyListingForm(preset));
@@ -121,7 +99,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
 
   const openEdit = (l: Listing) => {
     setFormMode(
-      l.videoUrl ? 'video' : l.listingType === 'post' ? (l.imageUrl ? 'image' : 'post') : 'listing',
+      l.videoUrl ? 'video' : l.imageUrl ? 'image' : 'post',
     );
     setIsNew(false);
     setEditing({
@@ -334,7 +312,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
           className="btn-primary px-3.5 py-2 text-xs font-bold gap-1.5 cursor-pointer"
         >
           <ImageIcon className="w-3.5 h-3.5" />
-          صور ومنشور
+          صور وأوراق عمل
         </button>
         <button
           type="button"
@@ -343,14 +321,6 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
         >
           <Video className="w-3.5 h-3.5" />
           فيديو (يوتيوب أو غيره)
-        </button>
-        <button
-          type="button"
-          onClick={() => openNew('listing')}
-          className="btn-outline px-3.5 py-2 text-xs font-bold gap-1.5 cursor-pointer bg-white"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          إعلان بيع / إيجار
         </button>
       </div>
 
@@ -363,9 +333,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
                   ? 'نشر فيديو جديد'
                   : formMode === 'image'
                     ? 'نشر صور جديدة'
-                    : formMode === 'post'
-                      ? 'نشر منشور نصي جديد'
-                      : 'إضافة إعلان جديد'
+                    : 'نشر منشور نصي جديد'
                 : `تعديل: ${editing.title}`}
             </h3>
             <button
@@ -386,7 +354,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
                 required
                 value={editing.title}
                 onChange={(e) => setEditing({ ...editing, title: e.target.value })}
-                placeholder="اكتب عنوان المنشور أو الفيديو أو الإعلان"
+                placeholder="اكتب عنوان المنشور أو الفيديو أو المحتوى"
                 className="input-flat w-full px-3.5 py-2 text-sm"
               />
             </label>
@@ -403,7 +371,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
             </label>
 
             <label className="space-y-1">
-              <span className="text-xs font-bold text-[#5B6B7F]">القسم</span>
+              <span className="text-xs font-bold text-[#5B6B7F]">الصف</span>
               <select
                 value={editing.category}
                 onChange={(e) =>
@@ -418,67 +386,6 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
                 ))}
               </select>
             </label>
-
-            <label className="space-y-1">
-              <span className="text-xs font-bold text-[#5B6B7F]">النوع</span>
-              <select
-                value={editing.listingType}
-                onChange={(e) =>
-                  setEditing({ ...editing, listingType: e.target.value as ListingType })
-                }
-                className="input-flat w-full px-3.5 py-2 text-sm"
-              >
-                <option value="post">منشور (نص / صور / فيديو)</option>
-                <option value="sale">بيع</option>
-                <option value="rent">إيجار</option>
-                <option value="service">خدمة</option>
-              </select>
-            </label>
-
-            <label className="space-y-1">
-              <span className="text-xs font-bold text-[#5B6B7F]">المدينة</span>
-              <select
-                value={editing.city}
-                onChange={(e) => setEditing({ ...editing, city: e.target.value })}
-                className="input-flat w-full px-3.5 py-2 text-sm"
-              >
-                {SUDAN_CITIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {editing.listingType !== 'post' ? (
-              <>
-                <label className="space-y-1">
-                  <span className="text-xs font-bold text-[#5B6B7F]">السعر</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={editing.price}
-                    onChange={(e) => setEditing({ ...editing, price: e.target.value })}
-                    className="input-flat w-full px-3.5 py-2 text-sm tabular-nums"
-                  />
-                </label>
-
-                <label className="space-y-1">
-                  <span className="text-xs font-bold text-[#5B6B7F]">العملة</span>
-                  <select
-                    value={editing.currency}
-                    onChange={(e) =>
-                      setEditing({ ...editing, currency: e.target.value as ListingCurrency })
-                    }
-                    className="input-flat w-full px-3.5 py-2 text-sm"
-                  >
-                    <option value="SDG">جنيه سوداني (SDG)</option>
-                    <option value="USD">دولار أمريكي (USD)</option>
-                  </select>
-                </label>
-              </>
-            ) : null}
 
             <label className="space-y-1">
               <span className="text-xs font-bold text-[#5B6B7F]">حالة النشر</span>
@@ -575,7 +482,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
               rows={5}
               value={editing.description}
               onChange={(e) => setEditing({ ...editing, description: e.target.value })}
-              placeholder="اكتب نص المنشور أو وصف الفيديو أو تفاصيل الإعلان..."
+              placeholder="اكتب نص المنشور أو وصف الفيديو أو تفاصيل المحتوى..."
               className="input-flat w-full p-3 text-sm"
             />
           </label>
@@ -621,19 +528,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
                     {l.title}
                   </h4>
                   <p className="text-xs text-[#5B6B7F] flex flex-wrap items-center gap-2 tabular-nums">
-                    <span>{l.city}</span>
-                    <span aria-hidden="true">·</span>
                     <span>{LISTING_CATEGORY_LABELS[l.category]}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{LISTING_TYPE_LABELS[l.listingType]}</span>
-                    {l.listingType !== 'post' || (l.price !== null && l.price > 0) ? (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-bold text-[#0B3B60]">
-                          {formatListingPrice(l.price, l.currency)}
-                        </span>
-                      </>
-                    ) : null}
                     <span aria-hidden="true">·</span>
                     <span>{l.sourceName}</span>
                   </p>
@@ -685,7 +580,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
 
         {visible.length === 0 ? (
           <div className="surface-muted p-8 text-center text-sm text-[#5B6B7F]">
-            لا توجد منشورات أو إعلانات في هذا العرض بعد.
+            لا توجد منشورات أو عناصر في هذا العرض بعد.
           </div>
         ) : null}
       </div>

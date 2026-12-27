@@ -17,7 +17,7 @@ type LoginMethod = 'google' | 'email' | 'phone';
 
 const TABS: { id: AdminTab; label: string }[] = [
   { id: 'feeds', label: 'مصادر التغذية الرسمية' },
-  { id: 'listings', label: 'الإعلانات والخدمات' },
+  { id: 'listings', label: 'محتوى المكتبة' },
   { id: 'settings', label: 'الإعدادات' },
 ];
 
@@ -401,7 +401,7 @@ export function AdminPage() {
             {/* Summary KPIs */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="surface-muted p-4">
-                <p className="text-xs text-[#5B6B7F]">الإعلانات المنشورة</p>
+                <p className="text-xs text-[#5B6B7F]">المحتوى المنشورة</p>
                 <p className="text-2xl font-bold text-[#0B3B60] tabular-nums mt-1">
                   {listings.filter((l) => l.status === 'published').length}
                 </p>

@@ -237,7 +237,7 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && data.feedUrl is string && data.feedUrl.size() <= 500 && (data.feedUrl == '' || data.feedUrl.matches('^https://.+'))
         && data.format in ['auto', 'json', 'rss']
-        && data.defaultCategory in ['realestate', 'cars', 'electronics', 'services', 'products', 'general']
+        && data.defaultCategory in ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'm1', 'm2', 'm3', 's1', 's2', 's3', 'exams', 'general']
         && data.defaultType in ['auto', 'sale', 'rent', 'service', 'post']
         && isOptionalString(data, 'defaultCity', 80)
         && data.autoPublish is bool
@@ -266,7 +266,7 @@ service cloud.firestore {
         && (!('externalUrl' in data) || isSafeUrl(data.externalUrl))
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
         && isOptionalString(data, 'description', 3000)
-        && data.category in ['realestate', 'cars', 'electronics', 'services', 'products', 'general']
+        && data.category in ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'm1', 'm2', 'm3', 's1', 's2', 's3', 'exams', 'general']
         && data.listingType in ['sale', 'rent', 'service', 'post']
         && data.city is string && data.city.size() >= 1 && data.city.size() <= 80
         && isOptionalNumber(data, 'price', 0, 100000000000)

@@ -4,7 +4,6 @@ import {
   FEED_FORMAT_LABELS,
   LISTING_CATEGORIES,
   LISTING_CATEGORY_LABELS,
-  SUDAN_CITIES,
 } from '../../lib/constants';
 import {
   fetchAndParseFeed,
@@ -140,7 +139,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
         try {
           const parsed = await fetchAndParseFeed(savedSource);
           if (parsed.length === 0) {
-            const msg = 'الرابط يعمل لكنه لا يحتوي على أي إعلانات حالياً.';
+            const msg = 'الرابط يعمل لكنه لا يحتوي على أي عناصر حالياً.';
             await recordFeedSyncError(savedId, msg);
             syncMessage = ` — ${msg}`;
           } else {
@@ -150,7 +149,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
               parsed,
               existingIds,
             );
-            syncMessage = ` — تم جلب ${added} إعلان جديد و${updated} محدّث${savedSource.autoPublish ? ' ونُشرت تلقائياً' : ' كمسودات'}.`;
+            syncMessage = ` — تم جلب ${added} عنصر جديد و${updated} محدّث${savedSource.autoPublish ? ' ونُشرت تلقائياً' : ' كمسودات'}.`;
           }
         } catch (syncError) {
           const msg = syncError instanceof Error ? syncError.message : 'تعذر مزامنة الرابط.';
@@ -187,7 +186,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
     try {
       const parsed = await fetchAndParseFeed(f);
       if (parsed.length === 0) {
-        const msg = 'الرابط يعمل لكنه لا يحتوي على أي إعلانات حالياً.';
+        const msg = 'الرابط يعمل لكنه لا يحتوي على أي عناصر حالياً.';
         await recordFeedSyncError(f.id, msg).catch(() => {});
         await onChanged();
         onNotify(`مصدر "${f.name}": ${msg}`);
@@ -197,7 +196,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
       const { added, updated } = await syncFeedListingsToFirestore(f, parsed, existingIds);
       await onChanged();
       onNotify(
-        `تمت مزامنة "${f.name}": ${added} إعلان جديد، ${updated} إعلان محدّث${f.autoPublish ? ' (نُشرت تلقائياً)' : ' (محفوظة كمسودات)'}.`,
+        `تمت مزامنة "${f.name}": ${added} عنصر جديد، ${updated} عنصر محدّث${f.autoPublish ? ' (نُشرت تلقائياً)' : ' (محفوظة كمسودات)'}.`,
       );
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'تعذر مزامنة المصدر.';
@@ -224,7 +223,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
       try {
         const parsed = await fetchAndParseFeed(f);
         if (parsed.length === 0) {
-          await recordFeedSyncError(f.id, 'الرابط يعمل لكنه لا يحتوي على إعلانات حالياً.').catch(() => {});
+          await recordFeedSyncError(f.id, 'الرابط يعمل لكنه لا يحتوي على عناصر حالياً.').catch(() => {});
           continue;
         }
         const { added, updated } = await syncFeedListingsToFirestore(f, parsed, existingIds);
@@ -239,7 +238,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
     setSyncingAll(false);
     await onChanged();
     onNotify(
-      `انتهت مزامنة المصادر النشطة: ${totalAdded} إعلان جديد، ${totalUpdated} محدّث${failed > 0 ? `، وفشل ${failed} مصدر (راجع السبب تحت كل مصدر)` : ''}.`,
+      `انتهت مزامنة المصادر النشطة: ${totalAdded} عنصر جديد، ${totalUpdated} محدّث${failed > 0 ? `، وفشل ${failed} مصدر (راجع السبب تحت كل مصدر)` : ''}.`,
     );
   };
 
@@ -263,7 +262,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
     try {
       const parsed = parseOfficialFeedContent(importText, importTarget);
       if (parsed.length === 0) {
-        onNotify('لم يتم العثور على إعلانات صالحة داخل الملف.');
+        onNotify('لم يتم العثور على عناصر صالحة داخل الملف.');
         return;
       }
       const existingIds = new Set(listings.map((l) => l.id));
@@ -276,7 +275,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
       setImportTarget(null);
       await onChanged();
       onNotify(
-        `تم استيراد "${importTarget.name}": ${added} إعلان جديد، ${updated} محدّث${importTarget.autoPublish ? ' ونُشرت تلقائياً' : ''}.`,
+        `تم استيراد "${importTarget.name}": ${added} عنصر جديد، ${updated} محدّث${importTarget.autoPublish ? ' ونُشرت تلقائياً' : ''}.`,
       );
     } catch (error) {
       onNotify(error instanceof Error ? error.message : 'تعذر تحليل ملف التغذية.');
@@ -371,7 +370,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
             </label>
 
             <label className="space-y-1">
-              <span className="text-xs font-bold text-[#5B6B7F]">التصنيف الافتراضي</span>
+              <span className="text-xs font-bold text-[#5B6B7F]">الصف الافتراضي</span>
               <select
                 value={editing.defaultCategory}
                 onChange={(e) =>
@@ -390,42 +389,6 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
               </select>
             </label>
 
-            <label className="space-y-1">
-              <span className="text-xs font-bold text-[#5B6B7F]">نوع العرض الافتراضي</span>
-              <select
-                value={editing.defaultType}
-                onChange={(e) =>
-                  setEditing({
-                    ...editing,
-                    defaultType: e.target.value as FeedDefaultType,
-                  })
-                }
-                className="input-flat w-full px-3.5 py-2 text-sm"
-              >
-                <option value="auto">اكتشاف تلقائي (بيع / إيجار / خدمة / منشور)</option>
-                <option value="sale">بيع</option>
-                <option value="rent">إيجار</option>
-                <option value="service">خدمة</option>
-                <option value="post">منشور / محتوى عام</option>
-              </select>
-            </label>
-
-            <label className="space-y-1">
-              <span className="text-xs font-bold text-[#5B6B7F]">المدينة الافتراضية</span>
-              <select
-                value={editing.defaultCity}
-                onChange={(e) => setEditing({ ...editing, defaultCity: e.target.value })}
-                className="input-flat w-full px-3.5 py-2 text-sm"
-              >
-                <option value="">اكتشاف تلقائي من نص الإعلان</option>
-                {SUDAN_CITIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
-
             <label className="flex items-center gap-2 text-sm font-bold text-[#1E293B] cursor-pointer pt-5">
               <input
                 type="checkbox"
@@ -433,7 +396,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
                 onChange={(e) => setEditing({ ...editing, autoPublish: e.target.checked })}
                 className="w-4 h-4 accent-[#0B3B60]"
               />
-              <span>نشر الإعلانات تلقائياً فور الجلب</span>
+              <span>نشر المحتوى تلقائياً فور الجلب</span>
             </label>
 
             <label className="flex items-center gap-2 text-sm font-bold text-[#1E293B] cursor-pointer pt-5">
@@ -531,7 +494,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
               disabled={importing}
               className="btn-primary px-6 py-2 text-sm font-bold cursor-pointer disabled:opacity-50"
             >
-              {importing ? 'جارٍ الاستيراد والنشر...' : 'جلب ونشر الإعلانات الآن'}
+              {importing ? 'جارٍ الاستيراد والنشر...' : 'جلب ونشر المحتوى الآن'}
             </button>
             <button
               type="button"
@@ -579,7 +542,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
                 <p className="text-xs text-[#5B6B7F] flex flex-wrap gap-2">
                   <span>{LISTING_CATEGORY_LABELS[f.defaultCategory]}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{count} إعلان محفوظ</span>
+                  <span className="tabular-nums">{count} عنصر محفوظ</span>
                   {f.lastSyncedAt ? (
                     <>
                       <span aria-hidden="true">·</span>
@@ -650,7 +613,7 @@ export function AdminFeedsTab({ feeds, listings, onChanged, onNotify }: Props) {
           <div className="surface-muted p-8 text-center space-y-3">
             <h4 className="font-bold text-[#1E293B]">لا توجد مصادر تغذية رسمية مربوطة بعد</h4>
             <p className="text-sm text-[#5B6B7F] max-w-xl mx-auto leading-relaxed">
-              اضغط «إضافة مصدر رسمي» لإدخال رابط التغذية الذي تحصل عليه من أي منصة شريكة (مثل منصة سكن أو السوق المفتوح أو عقارك أو نايل إكس)، وسيتولى سدنويا جلب الإعلانات وتصنيفها حسب المدينة والسعر ونشرها تلقائياً.
+              اضغط «إضافة مصدر رسمي» لإدخال رابط التغذية الذي تحصل عليه من أي منصة شريكة (مثل منصة سكن أو السوق المفتوح أو عقارك أو نايل إكس)، وسيتولى سدنويا جلب المحتوى وتصنيفها حسب المدينة والسعر ونشرها تلقائياً.
             </p>
           </div>
         ) : null}
