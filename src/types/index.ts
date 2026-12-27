@@ -119,24 +119,24 @@ export interface AppEntry {
 
 /* Official partner feed integration & Sudan buy/rent/services/media listings */
 export type ListingCategory =
-  | 'p1'
-  | 'p2'
-  | 'p3'
-  | 'p4'
-  | 'p5'
-  | 'p6'
-  | 'm1'
-  | 'm2'
-  | 'm3'
-  | 's1'
-  | 's2'
-  | 's3'
-  | 'exams'
+  | 'realestate'
+  | 'cars'
+  | 'electronics'
+  | 'services'
+  | 'products'
   | 'general';
 export type ListingType = 'sale' | 'rent' | 'service' | 'post';
 export type ListingCurrency = 'SDG' | 'USD';
 export type FeedFormat = 'auto' | 'json' | 'rss';
 export type FeedDefaultType = 'auto' | ListingType;
+
+export interface CustomSection {
+  id: string;
+  name: string;
+  sortOrder: number;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
 
 export interface FeedSource {
   id: string;
@@ -146,6 +146,7 @@ export interface FeedSource {
   defaultCategory: ListingCategory;
   defaultType: FeedDefaultType;
   defaultCity: string;
+  sectionId: string;
   autoPublish: boolean;
   active: boolean;
   lastSyncedAt: Timestamp | null;
@@ -170,6 +171,7 @@ export interface Listing {
   imageUrl: string;
   videoUrl: string;
   mediaUrls: string[];
+  sectionId: string;
   status: ContentStatus;
   publishedAt: Timestamp | null;
   createdAt: Timestamp | null;

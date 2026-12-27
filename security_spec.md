@@ -2,8 +2,10 @@
 
 ## 1. Data Invariants
 - Only verified Google/Email accounts with exact email `flahaljamry2@gmail.com` (`request.auth.token.email_verified == true && request.auth.token.email == 'flahaljamry2@gmail.com'`) OR verified phone authentication with exact number `+249967455555` (`request.auth.token.firebase.sign_in_provider == 'phone' && request.auth.token.phone_number == '+249967455555'`) can write, update, delete, or read draft content.
-- Public visitors can ONLY read `settings/public`, `brands`, and documents in `phones`, `articles`, `apps`, and `listings` where `status == 'published'`.
+- Public visitors can ONLY read `settings/public`, `brands`, `sections`, and documents in `phones`, `articles`, `apps`, and `listings` where `status == 'published'`.
+- `sections` is publicly readable (`get`, `list`) and strictly admin-only for `create`, `update`, and `delete`.
 - `feedSources` is strictly admin-only (`get`, `list`, `create`, `update`, `delete`) to protect private official partner feed URLs.
+- Optional `sectionId` (`string`, max 100 chars) links `feedSources` and `listings` to an admin-defined section.
 - Public visitors can ONLY read `phones/{phoneId}/priceHistory` when the parent phone document exists and has `status == 'published'`.
 - `priceHistory` entries are immutable (no updates allowed).
 - Every document ID matches `^[a-zA-Z0-9_\-]+$` and length `<= 128`.

@@ -6,21 +6,30 @@ import {
   Image as ImageIcon,
   Pencil,
   Play,
+  Plus,
   Trash2,
   Video,
   X,
 } from 'lucide-react';
+import { formatListingPrice } from '../../components/ListingCard';
 import { ListingPlaceholder } from '../../components/ListingPlaceholder';
 import { SmartImage } from '../../components/SmartImage';
 import { VideoEmbed } from '../../components/VideoEmbed';
 import {
   LISTING_CATEGORIES,
   LISTING_CATEGORY_LABELS,
+  LISTING_TYPE_LABELS,
+  SUDAN_CITIES,
 } from '../../lib/constants';
 import { sanitizeId } from '../../lib/format';
 import { getVideoThumbnail } from '../../lib/mediaUtils';
-import { deleteListing, saveListing } from '../../lib/listingsFirestoreService';
+import {
+  deleteAllListingsAdmin,
+  deleteListing,
+  saveListing,
+} from '../../lib/listingsFirestoreService';
 import type {
+  CustomSection,
   Listing,
   ListingCategory,
   ListingCurrency,
@@ -29,6 +38,7 @@ import type {
 
 interface Props {
   listings: Listing[];
+  sections: CustomSection[];
   onChanged: () => Promise<void>;
   onNotify: (msg: string) => void;
 }
@@ -42,6 +52,7 @@ interface ListingForm {
   category: ListingCategory;
   listingType: ListingType;
   city: string;
+  sectionId: string;
   price: string;
   currency: ListingCurrency;
   imageUrl: string;
@@ -50,7 +61,29 @@ interface ListingForm {
   status: 'draft' | 'published';
 }
 
-function emptyListingForm(preset: 'post' | 'image' | 'video' = 'post'): ListingForm {
+function emptyListingForm(
+  preset: 'listing' | 'post' | 'image' | 'video' = 'post',
+  defaultSectionId = '',
+): ListingForm {
+  if (preset === 'listing') {
+    return {
+      id: '',
+      sourceName: 'سدنويا',
+      externalUrl: '',
+      title: '',
+      description: '',
+      category: 'realestate',
+      listingType: 'sale',
+      city: 'الخرطوم',
+      sectionId: defaultSectionId,
+      price: '',
+      currency: 'SDG',
+      imageUrl: '',
+      videoUrl: '',
+      extraImagesText: '',
+      status: 'published',
+    };
+  }
   return {
     id: '',
     sourceName: 'سدنويا',
@@ -60,6 +93,7 @@ function emptyListingForm(preset: 'post' | 'image' | 'video' = 'post'): ListingF
     category: 'general',
     listingType: 'post',
     city: 'الخرطوم',
+    sectionId: defaultSectionId,
     price: '',
     currency: 'SDG',
     imageUrl: '',
@@ -77,29 +111,30 @@ function parseExtraImageUrls(raw: string): string[] {
     .slice(0, 8);
 }
 
-export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
+export function AdminListingsTab({ listings, sections, onChanged, onNotify }: Props) {
   const [filterStatus, setFilterStatus] = useState<'all' | 'published' | 'draft'>('all');
   const [editing, setEditing] = useState<ListingForm | null>(null);
   const [isNew, setIsNew] = useState(false);
-  const [formMode, setFormMode] = useState<'post' | 'image' | 'video'>('post');
+  const [formMode, setFormMode] = useState<'listing' | 'post' | 'image' | 'video'>('post');
   const [saving, setSaving] = useState(false);
   const [publishingId, setPublishingId] = useState<string | null>(null);
   const [publishingAll, setPublishingAll] = useState(false);
+  const [clearingAll, setClearingAll] = useState(false);
 
   const visible = listings.filter((l) =>
     filterStatus === 'all' ? true : l.status === filterStatus,
   );
   const drafts = listings.filter((l) => l.status === 'draft');
 
-  const openNew = (preset: 'post' | 'image' | 'video') => {
+  const openNew = (preset: 'listing' | 'post' | 'image' | 'video') => {
     setFormMode(preset);
     setIsNew(true);
-    setEditing(emptyListingForm(preset));
+    setEditing(emptyListingForm(preset, sections[0]?.id || ''));
   };
 
   const openEdit = (l: Listing) => {
     setFormMode(
-      l.videoUrl ? 'video' : l.imageUrl ? 'image' : 'post',
+      l.videoUrl ? 'video' : l.listingType === 'post' ? (l.imageUrl ? 'image' : 'post') : 'listing',
     );
     setIsNew(false);
     setEditing({
@@ -111,6 +146,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
       category: l.category,
       listingType: l.listingType,
       city: l.city,
+      sectionId: l.sectionId || '',
       price: l.price !== null ? String(l.price) : '',
       currency: l.currency,
       imageUrl: l.imageUrl,
@@ -149,6 +185,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
           category: editing.category,
           listingType: editing.listingType,
           city: editing.city,
+          sectionId: editing.sectionId,
           price: priceNum !== null && Number.isFinite(priceNum) ? priceNum : null,
           currency: editing.currency,
           imageUrl: cleanImage,
@@ -192,6 +229,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
           category: l.category,
           listingType: l.listingType,
           city: l.city,
+          sectionId: l.sectionId || '',
           price: l.price,
           currency: l.currency,
           imageUrl: l.imageUrl,
@@ -228,6 +266,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
             category: l.category,
             listingType: l.listingType,
             city: l.city,
+            sectionId: l.sectionId || '',
             price: l.price,
             currency: l.currency,
             imageUrl: l.imageUrl,
@@ -255,6 +294,27 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
       onNotify('تم الحذف.');
     } catch {
       onNotify('تعذر الحذف.');
+    }
+  };
+
+  const handleClearAll = async () => {
+    if (listings.length === 0) return;
+    if (
+      !window.confirm(
+        `هل تريد تفريغ جميع المحتوى الحالي (${listings.length} عنصر) نهائياً؟ لا يمكن التراجع عن هذا الإجراء.`,
+      )
+    ) {
+      return;
+    }
+    setClearingAll(true);
+    try {
+      const removed = await deleteAllListingsAdmin();
+      await onChanged();
+      onNotify(`تم تفريغ الموقع وحذف ${removed} عنصر.`);
+    } catch {
+      onNotify('تعذر تفريغ المحتوى الحالي.');
+    } finally {
+      setClearingAll(false);
     }
   };
 
@@ -292,6 +352,17 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
               {publishingAll ? 'جارٍ النشر...' : `نشر ${drafts.length} مسودة`}
             </button>
           ) : null}
+          {listings.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => void handleClearAll()}
+              disabled={clearingAll}
+              className="btn-outline px-4 py-2 text-xs sm:text-sm font-bold gap-1.5 text-[#B42318] cursor-pointer disabled:opacity-50"
+            >
+              <Trash2 className="w-4 h-4" />
+              {clearingAll ? 'جارٍ التفريغ...' : 'تفريغ المحتوى الحالي'}
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -312,7 +383,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
           className="btn-primary px-3.5 py-2 text-xs font-bold gap-1.5 cursor-pointer"
         >
           <ImageIcon className="w-3.5 h-3.5" />
-          صور وأوراق عمل
+          صور ومنشور
         </button>
         <button
           type="button"
@@ -321,6 +392,14 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
         >
           <Video className="w-3.5 h-3.5" />
           فيديو (يوتيوب أو غيره)
+        </button>
+        <button
+          type="button"
+          onClick={() => openNew('listing')}
+          className="btn-outline px-3.5 py-2 text-xs font-bold gap-1.5 cursor-pointer bg-white"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          إعلان بيع / إيجار
         </button>
       </div>
 
@@ -333,7 +412,9 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
                   ? 'نشر فيديو جديد'
                   : formMode === 'image'
                     ? 'نشر صور جديدة'
-                    : 'نشر منشور نصي جديد'
+                    : formMode === 'post'
+                      ? 'نشر منشور نصي جديد'
+                      : 'إضافة إعلان جديد'
                 : `تعديل: ${editing.title}`}
             </h3>
             <button
@@ -354,7 +435,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
                 required
                 value={editing.title}
                 onChange={(e) => setEditing({ ...editing, title: e.target.value })}
-                placeholder="اكتب عنوان المنشور أو الفيديو أو المحتوى"
+                placeholder="اكتب عنوان المنشور أو الفيديو أو الإعلان"
                 className="input-flat w-full px-3.5 py-2 text-sm"
               />
             </label>
@@ -371,7 +452,23 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
             </label>
 
             <label className="space-y-1">
-              <span className="text-xs font-bold text-[#5B6B7F]">الصف</span>
+              <span className="text-xs font-bold text-[#5B6B7F]">القسم الذي يُعرض فيه المحتوى</span>
+              <select
+                value={editing.sectionId}
+                onChange={(e) => setEditing({ ...editing, sectionId: e.target.value })}
+                className="input-flat w-full px-3.5 py-2 text-sm font-bold"
+              >
+                <option value="">بدون قسم (غير معروض في الرئيسية)</option>
+                {sections.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-xs font-bold text-[#5B6B7F]">نوع الأيقونة الافتراضية</span>
               <select
                 value={editing.category}
                 onChange={(e) =>
@@ -386,6 +483,67 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
                 ))}
               </select>
             </label>
+
+            <label className="space-y-1">
+              <span className="text-xs font-bold text-[#5B6B7F]">النوع</span>
+              <select
+                value={editing.listingType}
+                onChange={(e) =>
+                  setEditing({ ...editing, listingType: e.target.value as ListingType })
+                }
+                className="input-flat w-full px-3.5 py-2 text-sm"
+              >
+                <option value="post">منشور (نص / صور / فيديو)</option>
+                <option value="sale">بيع</option>
+                <option value="rent">إيجار</option>
+                <option value="service">خدمة</option>
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-xs font-bold text-[#5B6B7F]">المدينة</span>
+              <select
+                value={editing.city}
+                onChange={(e) => setEditing({ ...editing, city: e.target.value })}
+                className="input-flat w-full px-3.5 py-2 text-sm"
+              >
+                {SUDAN_CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {editing.listingType !== 'post' ? (
+              <>
+                <label className="space-y-1">
+                  <span className="text-xs font-bold text-[#5B6B7F]">السعر</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={editing.price}
+                    onChange={(e) => setEditing({ ...editing, price: e.target.value })}
+                    className="input-flat w-full px-3.5 py-2 text-sm tabular-nums"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-bold text-[#5B6B7F]">العملة</span>
+                  <select
+                    value={editing.currency}
+                    onChange={(e) =>
+                      setEditing({ ...editing, currency: e.target.value as ListingCurrency })
+                    }
+                    className="input-flat w-full px-3.5 py-2 text-sm"
+                  >
+                    <option value="SDG">جنيه سوداني (SDG)</option>
+                    <option value="USD">دولار أمريكي (USD)</option>
+                  </select>
+                </label>
+              </>
+            ) : null}
 
             <label className="space-y-1">
               <span className="text-xs font-bold text-[#5B6B7F]">حالة النشر</span>
@@ -425,7 +583,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
             ) : null}
 
             <label className="space-y-1 sm:col-span-2">
-              <span className="text-xs font-bold text-[#5B6B7F]">رابط الصورة الرئيسية (https://)</span>
+              <span className="text-xs font-bold text-[#5B6B7F]">رابط الصورة الرئيسية من أي موقع (https://)</span>
               <input
                 type="url"
                 dir="ltr"
@@ -434,6 +592,9 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
                 placeholder="https://..."
                 className="input-flat w-full px-3.5 py-2 text-sm font-latin"
               />
+              <span className="block text-[11px] text-[#5B6B7F]">
+                ملاحظة: يمكن إضافة الصور حالياً عبر رابط مباشر يبدأ بـ https:// — الرفع المباشر لملفات الصور من الهاتف يحتاج إلى تفعيل مساحة تخزين سحابية للملفات (غير مفعّلة حالياً على قاعدة البيانات).
+              </span>
             </label>
 
             <label className="space-y-1">
@@ -482,7 +643,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
               rows={5}
               value={editing.description}
               onChange={(e) => setEditing({ ...editing, description: e.target.value })}
-              placeholder="اكتب نص المنشور أو وصف الفيديو أو تفاصيل المحتوى..."
+              placeholder="اكتب نص المنشور أو وصف الفيديو أو تفاصيل الإعلان..."
               className="input-flat w-full p-3 text-sm"
             />
           </label>
@@ -504,6 +665,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
       <div className="space-y-2.5">
         {visible.map((l) => {
           const thumb = l.imageUrl || l.mediaUrls?.[0] || getVideoThumbnail(l.videoUrl) || '';
+          const assignedSection = sections.find((s) => s.id === l.sectionId);
           return (
             <div
               key={l.id}
@@ -528,7 +690,26 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
                     {l.title}
                   </h4>
                   <p className="text-xs text-[#5B6B7F] flex flex-wrap items-center gap-2 tabular-nums">
-                    <span>{LISTING_CATEGORY_LABELS[l.category]}</span>
+                    {assignedSection ? (
+                      <span className="px-2 py-0.5 rounded bg-[#0B3B60] text-white font-bold text-[11px]">
+                        {assignedSection.name}
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded bg-[#F4F6F9] text-[#5B6B7F] text-[11px]">
+                        بدون قسم
+                      </span>
+                    )}
+                    <span>{l.city}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{LISTING_TYPE_LABELS[l.listingType]}</span>
+                    {l.listingType !== 'post' || (l.price !== null && l.price > 0) ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-bold text-[#0B3B60]">
+                          {formatListingPrice(l.price, l.currency)}
+                        </span>
+                      </>
+                    ) : null}
                     <span aria-hidden="true">·</span>
                     <span>{l.sourceName}</span>
                   </p>
@@ -580,7 +761,7 @@ export function AdminListingsTab({ listings, onChanged, onNotify }: Props) {
 
         {visible.length === 0 ? (
           <div className="surface-muted p-8 text-center text-sm text-[#5B6B7F]">
-            لا توجد منشورات أو عناصر في هذا العرض بعد.
+            لا توجد منشورات أو إعلانات في هذا العرض بعد.
           </div>
         ) : null}
       </div>

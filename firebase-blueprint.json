@@ -137,6 +137,7 @@
         "defaultCity": { "type": "string", "maxLength": 80 },
         "autoPublish": { "type": "boolean" },
         "active": { "type": "boolean" },
+        "sectionId": { "type": "string", "maxLength": 100 },
         "lastSyncedAt": { "type": "string", "format": "date-time" },
         "lastSyncSummary": { "type": "string", "maxLength": 240 },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -164,12 +165,26 @@
         "imageUrl": { "type": "string", "maxLength": 500 },
         "videoUrl": { "type": "string", "maxLength": 500 },
         "mediaUrls": { "type": "array", "description": "Up to 8 HTTPS image URLs." },
+        "sectionId": { "type": "string", "maxLength": 100 },
         "status": { "type": "string", "enum": ["draft", "published"] },
         "publishedAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "sourceName", "title", "category", "listingType", "city", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "Section": {
+      "title": "Section",
+      "description": "Custom admin-defined horizontal accordion section displayed on the Sudnoya home page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "sortOrder", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -204,6 +219,10 @@
     "/listings/{listingId}": {
       "schema": { "$ref": "#/entities/Listing" },
       "description": "Sudan buy/rent/service listings gated by draft/published status."
+    },
+    "/sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/Section" },
+      "description": "Publicly readable custom sections managed strictly by admin."
     }
   }
 }

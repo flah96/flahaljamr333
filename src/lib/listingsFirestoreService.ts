@@ -15,6 +15,7 @@ import {
 } from 'firebase/firestore';
 import type {
   ContentStatus,
+  CustomSection,
   FeedDefaultType,
   FeedFormat,
   FeedSource,
@@ -23,19 +24,23 @@ import type {
   ListingCurrency,
   ListingType,
 } from '../types';
-import { LISTING_CATEGORIES } from './constants';
 import type { ParsedFeedListing } from './feedSyncService';
 import { db, handleFirestoreError, OperationType } from './firebase';
 import { sanitizeId } from './format';
 
-// التصنيفات القديمة المحفوظة في قاعدة البيانات تظهر ضمن «مواد عامة»
-function toCategory(value: unknown): ListingCategory {
-  return LISTING_CATEGORIES.includes(value as ListingCategory) ? (value as ListingCategory) : 'general';
-}
-
 function safeHttpsUrl(url: string | undefined): string {
   const trimmed = (url || '').trim();
   return trimmed.startsWith('https://') && trimmed.length <= 500 ? trimmed : '';
+}
+
+function mapSection(id: string, d: Record<string, unknown>): CustomSection {
+  return {
+    id,
+    name: String(d.name || ''),
+    sortOrder: typeof d.sortOrder === 'number' && Number.isFinite(d.sortOrder) ? d.sortOrder : 0,
+    createdAt: (d.createdAt as Timestamp) || null,
+    updatedAt: (d.updatedAt as Timestamp) || null,
+  };
 }
 
 function mapFeedSource(id: string, d: Record<string, unknown>): FeedSource {
@@ -44,9 +49,10 @@ function mapFeedSource(id: string, d: Record<string, unknown>): FeedSource {
     name: String(d.name || ''),
     feedUrl: String(d.feedUrl || ''),
     format: (d.format as FeedFormat) || 'auto',
-    defaultCategory: toCategory(d.defaultCategory),
+    defaultCategory: (d.defaultCategory as ListingCategory) || 'general',
     defaultType: (d.defaultType as FeedDefaultType) || 'auto',
     defaultCity: String(d.defaultCity || ''),
+    sectionId: String(d.sectionId || ''),
     autoPublish: Boolean(d.autoPublish),
     active: d.active !== false,
     lastSyncedAt: (d.lastSyncedAt as Timestamp) || null,
@@ -79,7 +85,7 @@ function mapListing(id: string, d: Record<string, unknown>): Listing {
     externalUrl: String(d.externalUrl || ''),
     title: String(d.title || ''),
     description: String(d.description || ''),
-    category: toCategory(d.category),
+    category: (d.category as ListingCategory) || 'general',
     listingType: (d.listingType as ListingType) || 'post',
     city: String(d.city || 'مدن أخرى'),
     price: typeof d.price === 'number' && Number.isFinite(d.price) ? d.price : null,
@@ -87,11 +93,61 @@ function mapListing(id: string, d: Record<string, unknown>): Listing {
     imageUrl: String(d.imageUrl || ''),
     videoUrl: String(d.videoUrl || ''),
     mediaUrls: sanitizeMediaUrls(d.mediaUrls),
+    sectionId: String(d.sectionId || ''),
     status: (d.status as ContentStatus) || 'draft',
     publishedAt: (d.publishedAt as Timestamp) || null,
     createdAt: (d.createdAt as Timestamp) || null,
     updatedAt: (d.updatedAt as Timestamp) || null,
   };
+}
+
+/* Custom sections (public read, admin-only write) */
+export async function fetchSections(): Promise<CustomSection[]> {
+  try {
+    const snap = await getDocs(query(collection(db, 'sections'), limit(100)));
+    return snap.docs
+      .map((d) => mapSection(d.id, d.data()))
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'sections');
+  }
+}
+
+export async function saveSection(
+  input: { id: string; name: string; sortOrder: number },
+  isNew: boolean,
+): Promise<string> {
+  const id = sanitizeId(input.id || `sec-${Date.now()}`).slice(0, 100);
+  const path = `sections/${id}`;
+  const payload = {
+    id,
+    name: input.name.trim().slice(0, 100),
+    sortOrder: Math.max(0, Math.min(10000, Math.round(input.sortOrder))),
+    updatedAt: serverTimestamp(),
+  };
+  try {
+    if (isNew) {
+      await setDoc(doc(db, 'sections', id), {
+        ...payload,
+        createdAt: serverTimestamp(),
+      });
+    } else {
+      const { id: _ignore, ...updatePayload } = payload;
+      void _ignore;
+      await updateDoc(doc(db, 'sections', id), updatePayload);
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, isNew ? OperationType.CREATE : OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteSection(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'sections', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `sections/${id}`);
+  }
 }
 
 /* Public read (strictly published listings) */
@@ -159,6 +215,7 @@ export interface SaveListingInput {
   imageUrl?: string;
   videoUrl?: string;
   mediaUrls?: string[];
+  sectionId?: string;
   status: ContentStatus;
 }
 
@@ -181,6 +238,7 @@ export async function saveListing(input: SaveListingInput, isNew: boolean): Prom
     imageUrl: safeHttpsUrl(input.imageUrl),
     videoUrl: safeHttpsUrl(input.videoUrl),
     mediaUrls: sanitizeMediaUrls(input.mediaUrls),
+    sectionId: (input.sectionId || '').trim().slice(0, 100),
     status: input.status,
     publishedAt: input.status === 'published' ? serverTimestamp() : null,
     updatedAt: serverTimestamp(),
@@ -210,6 +268,14 @@ export async function deleteListing(id: string): Promise<void> {
   }
 }
 
+export async function deleteAllListingsAdmin(): Promise<number> {
+  const all = await fetchAllListingsAdmin();
+  for (const item of all) {
+    await deleteListing(item.id);
+  }
+  return all.length;
+}
+
 /* Admin-only feed sources */
 export async function fetchFeedSourcesAdmin(): Promise<FeedSource[]> {
   try {
@@ -230,6 +296,7 @@ export interface SaveFeedSourceInput {
   defaultCategory: ListingCategory;
   defaultType: FeedDefaultType;
   defaultCity: string;
+  sectionId: string;
   autoPublish: boolean;
   active: boolean;
 }
@@ -248,6 +315,7 @@ export async function saveFeedSource(
     defaultCategory: input.defaultCategory,
     defaultType: input.defaultType,
     defaultCity: input.defaultCity.trim().slice(0, 80),
+    sectionId: (input.sectionId || '').trim().slice(0, 100),
     autoPublish: Boolean(input.autoPublish),
     active: Boolean(input.active),
     updatedAt: serverTimestamp(),
@@ -320,6 +388,7 @@ export async function syncFeedListingsToFirestore(
         imageUrl: item.imageUrl,
         videoUrl: item.videoUrl,
         mediaUrls: item.mediaUrls,
+        sectionId: source.sectionId || '',
         status: item.status,
       },
       isNew,

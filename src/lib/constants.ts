@@ -9,23 +9,22 @@ export const FALLBACK_APP_IMAGE = '/src/assets/images/apps_review_cover_17982687
 export const DEFAULT_CONTACT_EMAIL = 'flah.king4@gmail.com';
 
 export const LISTING_CATEGORY_LABELS: Record<ListingCategory, string> = {
-  p1: 'الأول الابتدائي',
-  p2: 'الثاني الابتدائي',
-  p3: 'الثالث الابتدائي',
-  p4: 'الرابع الابتدائي',
-  p5: 'الخامس الابتدائي',
-  p6: 'السادس الابتدائي',
-  m1: 'الأول المتوسط',
-  m2: 'الثاني المتوسط',
-  m3: 'الثالث المتوسط',
-  s1: 'الأول الثانوي',
-  s2: 'الثاني الثانوي',
-  s3: 'الثالث الثانوي',
-  exams: 'امتحانات الشهادة السودانية',
-  general: 'مواد عامة',
+  realestate: 'عقارات',
+  cars: 'سيارات',
+  electronics: 'هواتف وإلكترونيات',
+  services: 'خدمات',
+  products: 'منتجات متنوعة',
+  general: 'منشورات ومحتوى عام',
 };
 
-export const LISTING_CATEGORIES = Object.keys(LISTING_CATEGORY_LABELS) as ListingCategory[];
+export const LISTING_CATEGORIES: ListingCategory[] = [
+  'realestate',
+  'cars',
+  'electronics',
+  'services',
+  'products',
+  'general',
+];
 
 export const LISTING_TYPE_LABELS: Record<ListingType, string> = {
   sale: 'بيع',

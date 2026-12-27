@@ -230,20 +230,31 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'id', 'name', 'feedUrl', 'format', 'defaultCategory', 'defaultType',
-          'defaultCity', 'autoPublish', 'active', 'lastSyncedAt', 'lastSyncSummary',
-          'createdAt', 'updatedAt'
+          'defaultCity', 'autoPublish', 'active', 'sectionId', 'lastSyncedAt',
+          'lastSyncSummary', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.id)
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && data.feedUrl is string && data.feedUrl.size() <= 500 && (data.feedUrl == '' || data.feedUrl.matches('^https://.+'))
         && data.format in ['auto', 'json', 'rss']
-        && data.defaultCategory in ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'm1', 'm2', 'm3', 's1', 's2', 's3', 'exams', 'general']
+        && data.defaultCategory in ['realestate', 'cars', 'electronics', 'services', 'products', 'general']
         && data.defaultType in ['auto', 'sale', 'rent', 'service', 'post']
         && isOptionalString(data, 'defaultCity', 80)
+        && isOptionalString(data, 'sectionId', 100)
         && data.autoPublish is bool
         && data.active is bool
         && (!('lastSyncedAt' in data) || data.lastSyncedAt == null || data.lastSyncedAt is timestamp)
         && isOptionalString(data, 'lastSyncSummary', 240)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSection(data) {
+      return data.keys().hasAll(['id', 'name', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'sortOrder', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -257,16 +268,17 @@ service cloud.firestore {
           'id', 'feedId', 'externalId', 'sourceName', 'externalUrl',
           'title', 'description', 'category', 'listingType', 'city',
           'price', 'currency', 'imageUrl', 'videoUrl', 'mediaUrls',
-          'status', 'publishedAt', 'createdAt', 'updatedAt'
+          'sectionId', 'status', 'publishedAt', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.id)
         && isOptionalString(data, 'feedId', 100)
         && isOptionalString(data, 'externalId', 128)
+        && isOptionalString(data, 'sectionId', 100)
         && data.sourceName is string && data.sourceName.size() >= 1 && data.sourceName.size() <= 120
         && (!('externalUrl' in data) || isSafeUrl(data.externalUrl))
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
         && isOptionalString(data, 'description', 3000)
-        && data.category in ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'm1', 'm2', 'm3', 's1', 's2', 's3', 'exams', 'general']
+        && data.category in ['realestate', 'cars', 'electronics', 'services', 'products', 'general']
         && data.listingType in ['sale', 'rent', 'service', 'post']
         && data.city is string && data.city.size() >= 1 && data.city.size() <= 80
         && isOptionalNumber(data, 'price', 0, 100000000000)
@@ -441,10 +453,30 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'name', 'feedUrl', 'format', 'defaultCategory', 'defaultType',
-          'defaultCity', 'autoPublish', 'active', 'lastSyncedAt',
+          'defaultCity', 'autoPublish', 'active', 'sectionId', 'lastSyncedAt',
           'lastSyncSummary', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(feedId);
+    }
+
+    // Admin-defined horizontal sections (public read, admin-only write)
+    match /sections/{sectionId} {
+      allow get: if isValidId(sectionId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(sectionId)
+        && isValidSection(incoming())
+        && incoming().id == sectionId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(sectionId)
+        && isValidSection(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(sectionId);
     }
 
     // Classified listings (public read when published)
@@ -466,8 +498,8 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'feedId', 'externalId', 'sourceName', 'externalUrl', 'title',
           'description', 'category', 'listingType', 'city', 'price',
-          'currency', 'imageUrl', 'videoUrl', 'mediaUrls', 'status',
-          'publishedAt', 'updatedAt'
+          'currency', 'imageUrl', 'videoUrl', 'mediaUrls', 'sectionId',
+          'status', 'publishedAt', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(listingId);
     }

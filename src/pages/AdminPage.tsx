@@ -6,18 +6,21 @@ import { defaultSettings, fetchPublicSettings } from '../lib/firestoreService';
 import {
   fetchAllListingsAdmin,
   fetchFeedSourcesAdmin,
+  fetchSections,
 } from '../lib/listingsFirestoreService';
-import type { FeedSource, Listing, SiteSettings } from '../types';
+import type { CustomSection, FeedSource, Listing, SiteSettings } from '../types';
 import { AdminFeedsTab } from './admin/AdminFeedsTab';
 import { AdminListingsTab } from './admin/AdminListingsTab';
+import { AdminSectionsTab } from './admin/AdminSectionsTab';
 import { AdminSettingsTab } from './admin/AdminSettingsTab';
 
-type AdminTab = 'feeds' | 'listings' | 'settings';
+type AdminTab = 'sections' | 'listings' | 'feeds' | 'settings';
 type LoginMethod = 'google' | 'email' | 'phone';
 
 const TABS: { id: AdminTab; label: string }[] = [
-  { id: 'feeds', label: 'مصادر التغذية الرسمية' },
-  { id: 'listings', label: 'محتوى المكتبة' },
+  { id: 'sections', label: 'الأقسام' },
+  { id: 'listings', label: 'المحتوى والمنشورات' },
+  { id: 'feeds', label: 'مصادر الروابط' },
   { id: 'settings', label: 'الإعدادات' },
 ];
 
@@ -39,7 +42,7 @@ export function AdminPage() {
     resetPhoneFlow,
     signOutAdmin,
   } = useAuth();
-  const [tab, setTab] = useState<AdminTab>('feeds');
+  const [tab, setTab] = useState<AdminTab>('sections');
   const [loginMethod, setLoginMethod] = useState<LoginMethod>('google');
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
@@ -47,6 +50,7 @@ export function AdminPage() {
   const [otpInput, setOtpInput] = useState('');
   const [submittingAuth, setSubmittingAuth] = useState(false);
   const [settings, setSettings] = useState<SiteSettings>(defaultSettings());
+  const [sections, setSections] = useState<CustomSection[]>([]);
   const [feeds, setFeeds] = useState<FeedSource[]>([]);
   const [listings, setListings] = useState<Listing[]>([]);
   const [loadingData, setLoadingData] = useState(false);
@@ -61,12 +65,14 @@ export function AdminPage() {
     if (!isAdmin) return;
     setLoadingData(true);
     try {
-      const [s, f, l] = await Promise.all([
+      const [s, sec, f, l] = await Promise.all([
         fetchPublicSettings(),
+        fetchSections(),
         fetchFeedSourcesAdmin(),
         fetchAllListingsAdmin(),
       ]);
       setSettings(s);
+      setSections(sec);
       setFeeds(f);
       setListings(l);
     } catch (error) {
@@ -401,7 +407,13 @@ export function AdminPage() {
             {/* Summary KPIs */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="surface-muted p-4">
-                <p className="text-xs text-[#5B6B7F]">المحتوى المنشورة</p>
+                <p className="text-xs text-[#5B6B7F]">الأقسام</p>
+                <p className="text-2xl font-bold text-[#0B3B60] tabular-nums mt-1">
+                  {sections.length}
+                </p>
+              </div>
+              <div className="surface-muted p-4">
+                <p className="text-xs text-[#5B6B7F]">المحتوى المنشور</p>
                 <p className="text-2xl font-bold text-[#0B3B60] tabular-nums mt-1">
                   {listings.filter((l) => l.status === 'published').length}
                 </p>
@@ -414,14 +426,8 @@ export function AdminPage() {
               </div>
               <div className="surface-muted p-4">
                 <p className="text-xs text-[#5B6B7F]">المصادر النشطة</p>
-                <p className="text-2xl font-bold text-[#0B3B60] tabular-nums mt-1">
-                  {feeds.filter((f) => f.active).length}
-                </p>
-              </div>
-              <div className="surface-muted p-4">
-                <p className="text-xs text-[#5B6B7F]">إجمالي المصادر</p>
                 <p className="text-2xl font-bold text-[#1E293B] tabular-nums mt-1">
-                  {feeds.length}
+                  {feeds.filter((f) => f.active).length}
                 </p>
               </div>
             </div>
@@ -447,8 +453,16 @@ export function AdminPage() {
               <div className="card-flat p-8 text-center text-sm text-[#5B6B7F]">
                 جارٍ تحميل بيانات لوحة الإدارة...
               </div>
+            ) : tab === 'sections' ? (
+              <AdminSectionsTab
+                sections={sections}
+                listings={listings}
+                onChanged={loadAdminData}
+                onNotify={notify}
+              />
             ) : tab === 'feeds' ? (
               <AdminFeedsTab
+                sections={sections}
                 feeds={feeds}
                 listings={listings}
                 onChanged={loadAdminData}
@@ -456,6 +470,7 @@ export function AdminPage() {
               />
             ) : tab === 'listings' ? (
               <AdminListingsTab
+                sections={sections}
                 listings={listings}
                 onChanged={loadAdminData}
                 onNotify={notify}

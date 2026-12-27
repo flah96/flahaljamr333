@@ -4,7 +4,7 @@ import type {
   ListingCurrency,
   ListingType,
 } from '../types';
-import { LISTING_CATEGORIES, LISTING_CATEGORY_LABELS, SUDAN_CITIES } from './constants';
+import { SUDAN_CITIES } from './constants';
 import { sanitizeId } from './format';
 import { findFirstVideoUrlInText, getVideoThumbnail, looksLikeVideoUrl } from './mediaUtils';
 
@@ -58,12 +58,20 @@ function buildListingId(feedId: string, externalKey: string): string {
 }
 
 function detectCategory(raw: string, fallback: ListingCategory): ListingCategory {
-  const normalize = (t: string) => t.replace(/[أإآ]/g, 'ا').replace(/الصف /g, '');
-  const text = normalize(raw);
-  const found = LISTING_CATEGORIES.find(
-    (c) => c !== 'general' && text.includes(normalize(LISTING_CATEGORY_LABELS[c])),
-  );
-  return found || fallback || 'general';
+  const t = raw.toLowerCase();
+  if (/(عقار|شقة|شقق|منزل|بيت|فيلا|أرض|ارض|مزرعة|عمارة|دكان|محل|مكتب|غرفة|سكن|real\s*estate|apartment|house|villa|land|property)/i.test(t)) {
+    return 'realestate';
+  }
+  if (/(سيارة|سيارات|عربية|توسان|كورولا|برادو|هايلوكس|لاندكروزر|شاحنة|دراجة|موتر|car|cars|vehicle|toyota|hyundai|kia|sedan|suv)/i.test(t)) {
+    return 'cars';
+  }
+  if (/(هاتف|جوال|موبايل|ايفون|آيفون|سامسونج|شاومي|لابتوب|كمبيوتر|شاشة|تابلت|سماعة|إلكترون|الكترون|phone|iphone|samsung|laptop|tablet|electronics)/i.test(t)) {
+    return 'electronics';
+  }
+  if (/(خدمة|خدمات|صيانة|نقل|توصيل|تصميم|برمجة|تدريس|كهربائي|سباك|تنظيف|تركيب|استشار|service|repair|delivery|moving|cleaning|tutor)/i.test(t)) {
+    return 'services';
+  }
+  return fallback || 'general';
 }
 
 function detectListingType(
@@ -541,9 +549,7 @@ function parseJsonFeed(rawText: string, source: FeedSource): ParsedFeedListing[]
 
     const combinedText = `${rawCombined} ${title} ${description}`;
 
-    const category = LISTING_CATEGORIES.includes(item.category as ListingCategory)
-      ? (item.category as ListingCategory)
-      : detectCategory(combinedText, source.defaultCategory || 'general');
+    const category = detectCategory(combinedText, source.defaultCategory || 'general');
     const listingType = detectListingType(
       `${item.type || item.listingType || ''} ${title} ${description}`,
       source.defaultType,
@@ -739,15 +745,6 @@ export function parseOfficialFeedContent(
   rawText: string,
   source: FeedSource,
 ): ParsedFeedListing[] {
-  return parseByFormat(rawText, source).map((item) => ({
-    ...item,
-    listingType: 'post',
-    price: null,
-    city: 'مدن أخرى',
-  }));
-}
-
-function parseByFormat(rawText: string, source: FeedSource): ParsedFeedListing[] {
   const trimmed = rawText.trim();
   if (!trimmed) return [];
 
