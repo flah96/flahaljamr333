@@ -5,7 +5,7 @@
    "title": "مادة الانجليزي - الأول الابتدائي السودان",
    "description": "المنهج السوداني / الأول الابتدائي السودان",
    "category": "p1",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s1/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%a7%d9%86%d8%ac%d9%84%d9%8a%d8%b2%d9%8a",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/04/مادة-الإنجليزي-1.pdf-اول-ابتدائي-صورة-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-021619-768x698.jpg"
   },
   {
@@ -13,7 +13,7 @@
    "title": "مادة التربية الاسلامية - الأول الابتدائي السودان",
    "description": "المنهج السوداني / الأول الابتدائي السودان",
    "category": "p1",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s1/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%aa%d8%b1%d8%a8%d9%8a%d8%a9-%d8%a7%d9%84%d8%a7%d8%b3%d9%84%d8%a7%d9%85%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/04/التربيه-الإسلامية-1.pdf-اول-ابتدائي-صورة-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-021648-768x694.jpg"
   },
   {
@@ -21,23 +21,50 @@
    "title": "مادة الرياضيات - الأول الابتدائي السودان",
    "description": "المنهج السوداني / الأول الابتدائي السودان",
    "category": "p1",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s1/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%b1%d9%8a%d8%a7%d8%b6%d9%8a%d8%a7%d8%aa",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/04/الرياضيات-1.pdf-اول-ابتدائي-صورة-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-021637-768x708.jpg"
   },
   {
    "id": "37689",
-   "title": "مادة اللغة العربية - الأول الابتدائي السودان",
+   "title": "مادة اللغة العربية - الأول الابتدائي السودان (1)",
    "description": "المنهج السوداني / الأول الابتدائي السودان",
    "category": "p1",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s1/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d9%84%d8%ba%d8%a9-%d8%a7%d9%84%d8%b9%d8%b1%d8%a8%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/04/الرياضيات.pdf-اول-ابتدائي-صورة.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-021630-768x742.jpg"
+  },
+  {
+   "id": "pdf-37691",
+   "title": "مادة اللغة العربية - الأول الابتدائي السودان (2)",
+   "description": "المنهج السوداني / الأول الابتدائي السودان",
+   "category": "p1",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/04/اللغه-العربية.pdf-اول-ابتدائي-صورة.pdf",
+   "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-021630-768x742.jpg",
+   "extra": true
+  },
+  {
+   "id": "pdf-37692",
+   "title": "مادة اللغة العربية - الأول الابتدائي السودان (3)",
+   "description": "المنهج السوداني / الأول الابتدائي السودان",
+   "category": "p1",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/04/التربيه-الإسلامية.pdf-اول-ابتدائي-صورة.pdf",
+   "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-021630-768x742.jpg",
+   "extra": true
+  },
+  {
+   "id": "pdf-37693",
+   "title": "مادة اللغة العربية - الأول الابتدائي السودان (4)",
+   "description": "المنهج السوداني / الأول الابتدائي السودان",
+   "category": "p1",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/04/مادة-الإنجليزي.pdf-اول-ابتدائي-صورة.pdf",
+   "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-021630-768x742.jpg",
+   "extra": true
   },
   {
    "id": "24638",
    "title": "مادة التربية الاسلامية - الثاني الابتدائي السودان",
    "description": "المنهج السوداني / الثاني الابتدائي السودان",
    "category": "p2",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s2/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%aa%d8%b1%d8%a8%d9%8a%d8%a9-%d8%a7%d9%84%d8%a7%d8%b3%d9%84%d8%a7%d9%85%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/التربية-الاسلامية_20260419_005622_٠٠٠٠.pdf-ثاني-ابتدائي-السودان.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-022619-768x768.jpg"
   },
   {
@@ -45,7 +72,7 @@
    "title": "مادة الرياضيات - الثاني الابتدائي السودان",
    "description": "المنهج السوداني / الثاني الابتدائي السودان",
    "category": "p2",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s2/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%b1%d9%8a%d8%a7%d8%b6%d9%8a%d8%a7%d8%aa",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/الرياضيات-ثاني-ابتدائي-السودان.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-022933.jpg"
   },
   {
@@ -53,7 +80,7 @@
    "title": "مادة اللغة الانجليزية - الثاني الابتدائي السودان",
    "description": "المنهج السوداني / الثاني الابتدائي السودان",
    "category": "p2",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s2/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d9%84%d8%ba%d8%a9-%d8%a7%d9%84%d8%a7%d9%86%d8%ac%d9%84%d9%8a%d8%b2%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/اللغة-الانجليزية-ثاني-ابتدائي-السودان.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-022627-768x703.jpg"
   },
   {
@@ -61,7 +88,7 @@
    "title": "مادة اللغة العربية - الثاني الابتدائي السودان",
    "description": "المنهج السوداني / الثاني الابتدائي السودان",
    "category": "p2",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s2/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d9%84%d8%ba%d8%a9-%d8%a7%d9%84%d8%b9%d8%b1%d8%a8%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/اللغه-العربية_20260419_004606_٠٠٠٠.pdf-ثاني-ابتدائي-السودان.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-022701-768x766.jpg"
   },
   {
@@ -69,7 +96,7 @@
    "title": "مادة التاريخ - الثالث الابتدائي السودان",
    "description": "المنهج السوداني / الثالث الابتدائي السودان",
    "category": "p3",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s3/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%aa%d8%a7%d8%b1%d9%8a%d8%ae",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/ثالث-ابتدائي-السودان-تاريخ.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-023834.jpg"
   },
   {
@@ -77,7 +104,7 @@
    "title": "مادة التربية الاسلامية - الثالث الابتدائي السودان",
    "description": "المنهج السوداني / الثالث الابتدائي السودان",
    "category": "p3",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s3/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%aa%d8%b1%d8%a8%d9%8a%d8%a9-%d8%a7%d9%84%d8%a7%d8%b3%d9%84%d8%a7%d9%85%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/ثالث-ابتدائي-السودان-التربية-الاسلامية-pdf.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-023823.jpg"
   },
   {
@@ -85,7 +112,7 @@
    "title": "مادة الجغرافيا - الثالث الابتدائي السودان",
    "description": "المنهج السوداني / الثالث الابتدائي السودان",
    "category": "p3",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s3/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%ac%d8%ba%d8%b1%d8%a7%d9%81%d9%8a%d8%a7",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/ثالث-ابتدائي-السودان-الجغرافيا.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-023842.jpg"
   },
   {
@@ -93,7 +120,7 @@
    "title": "مادة الرياضيات - الثالث الابتدائي السودان",
    "description": "المنهج السوداني / الثالث الابتدائي السودان",
    "category": "p3",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s3/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%b1%d9%8a%d8%a7%d8%b6%d9%8a%d8%a7%d8%aa",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/ثالث-ابتدائي-السودان-الرياضيات.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-025757-768x743.jpg"
   },
   {
@@ -101,7 +128,7 @@
    "title": "مادة العلوم - الثالث الابتدائي السودان",
    "description": "المنهج السوداني / الثالث الابتدائي السودان",
    "category": "p3",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s3/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%b9%d9%84%d9%88%d9%85",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/ثالث-ابتدائي-السودان-العلوم.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-023828-768x751.jpg"
   },
   {
@@ -109,7 +136,7 @@
    "title": "مادة اللغة الانجليزية - الثالث الابتدائي السودان",
    "description": "المنهج السوداني / الثالث الابتدائي السودان",
    "category": "p3",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s3/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d9%84%d8%ba%d8%a9-%d8%a7%d9%84%d8%a7%d9%86%d8%ac%d9%84%d9%8a%d8%b2%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/ثالث-ابتدائي-السودان-اللغة-الانجليزية.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-023815.jpg"
   },
   {
@@ -117,7 +144,7 @@
    "title": "مادة اللغة العربية - الثالث الابتدائي السودان",
    "description": "المنهج السوداني / الثالث الابتدائي السودان",
    "category": "p3",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s3/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d9%84%d8%ba%d8%a9-%d8%a7%d9%84%d8%b9%d8%b1%d8%a8%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/20260419_012003_٠٠٠٠.pdfثالث-ابتدائي-السودان-اللغة-العربية-pdf.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-023807-768x711.jpg"
   },
   {
@@ -125,7 +152,7 @@
    "title": "مادة التربية الاسلامية - الصف الرابع السودان",
    "description": "المنهج السوداني / الصف الرابع السودان",
    "category": "p4",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s4/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%aa%d8%b1%d8%a8%d9%8a%d8%a9-%d8%a7%d9%84%d8%a7%d8%b3%d9%84%d8%a7%d9%85%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/التربية-الاسلامية-رابع-السودان-موقع-المعلم-التعليمي.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-025949-768x736.jpg"
   },
   {
@@ -141,7 +168,7 @@
    "title": "مادة الرياضيات - الصف الرابع السودان",
    "description": "المنهج السوداني / الصف الرابع السودان",
    "category": "p4",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s4/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%b1%d9%8a%d8%a7%d8%b6%d9%8a%d8%a7%d8%aa",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/الرياضيات-رابع-السودان-موقع-المعلم-التعليمي.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-025955.jpg"
   },
   {
@@ -149,7 +176,7 @@
    "title": "مادة العلوم - الصف الرابع السودان",
    "description": "المنهج السوداني / الصف الرابع السودان",
    "category": "p4",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s4/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%b9%d9%84%d9%88%d9%85",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/العلوم-رابع-السودان-موقع-المعلم-التعليمي.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-030004-768x774.jpg"
   },
   {
@@ -157,7 +184,7 @@
    "title": "مادة اللغة الانجليزية - الصف الرابع السودان",
    "description": "المنهج السوداني / الصف الرابع السودان",
    "category": "p4",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s4/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d9%84%d8%ba%d8%a9-%d8%a7%d9%84%d8%a7%d9%86%d8%ac%d9%84%d9%8a%d8%b2%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/اللغة-الانجليزية-رابع-السودان-موقع-المعلم-التعليمي.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-025927-768x821.jpg"
   },
   {
@@ -165,7 +192,7 @@
    "title": "مادة اللغة العربية - الصف الرابع السودان",
    "description": "المنهج السوداني / الصف الرابع السودان",
    "category": "p4",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s4/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d9%84%d8%ba%d8%a9-%d8%a7%d9%84%d8%b9%d8%b1%d8%a8%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/اللغة-العربية-رابع-السودان-موقع-المعلم-التعليمي.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-025944-768x749.jpg"
   },
   {
@@ -173,7 +200,7 @@
    "title": "مادة تكنولوجيا المعلومات والاتصالات - الصف الرابع السودان",
    "description": "المنهج السوداني / الصف الرابع السودان",
    "category": "p4",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/s4/%d9%85%d8%a7%d8%af%d8%a9-%d8%aa%d9%83%d9%86%d9%88%d9%84%d9%88%d8%ac%d9%8a%d8%a7-%d8%a7%d9%84%d9%85%d8%b9%d9%84%d9%88%d9%85%d8%a7%d8%aa-%d9%88%d8%a7%d9%84%d8%a7%d8%aa%d8%b5%d8%a7%d9%84%d8%a7%d8%aa",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/تكنولوجيا-المعلومات-رابع-السودان-موقع-المعلم-التعليمي.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-025935-768x737.jpg"
   },
   {
@@ -181,7 +208,7 @@
    "title": "مادة التاريخ - الصف الخامس السودان",
    "description": "المنهج السوداني / الصف الخامس السودان",
    "category": "p5",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/%d8%a7%d9%84%d8%b5%d9%81-%d8%a7%d9%84%d8%ae%d8%a7%d9%85%d8%b3-%d8%a7%d9%84%d8%a7%d8%b3%d8%a7%d8%b3%d9%8a/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%aa%d8%a7%d8%b1%d9%8a%d8%ae",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/التاريخ-خامس-السودان-موقع-المعلم-التعليمي-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-031242.jpg"
   },
   {
@@ -189,7 +216,7 @@
    "title": "مادة التربية الاسلامية - الصف الخامس السودان",
    "description": "المنهج السوداني / الصف الخامس السودان",
    "category": "p5",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/%d8%a7%d9%84%d8%b5%d9%81-%d8%a7%d9%84%d8%ae%d8%a7%d9%85%d8%b3-%d8%a7%d9%84%d8%a7%d8%b3%d8%a7%d8%b3%d9%8a/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%aa%d8%b1%d8%a8%d9%8a%d8%a9-%d8%a7%d9%84%d8%a7%d8%b3%d9%84%d8%a7%d9%85%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/التربية-الاسلامية-خامس-السودان-موقع-المعلم-التعليمي-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-031227.jpg"
   },
   {
@@ -197,7 +224,7 @@
    "title": "مادة التربية الفنية - الصف الخامس السودان",
    "description": "المنهج السوداني / الصف الخامس السودان",
    "category": "p5",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/%d8%a7%d9%84%d8%b5%d9%81-%d8%a7%d9%84%d8%ae%d8%a7%d9%85%d8%b3-%d8%a7%d9%84%d8%a7%d8%b3%d8%a7%d8%b3%d9%8a/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%aa%d8%b1%d8%a8%d9%8a%d8%a9-%d8%a7%d9%84%d9%81%d9%86%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/التربية-الفنية-خامس-السودان-موقع-المعلم-التعليمي-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-031159.jpg"
   },
   {
@@ -205,7 +232,7 @@
    "title": "مادة الجغرافيا - الصف الخامس السودان",
    "description": "المنهج السوداني / الصف الخامس السودان",
    "category": "p5",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/%d8%a7%d9%84%d8%b5%d9%81-%d8%a7%d9%84%d8%ae%d8%a7%d9%85%d8%b3-%d8%a7%d9%84%d8%a7%d8%b3%d8%a7%d8%b3%d9%8a/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%ac%d8%ba%d8%b1%d8%a7%d9%81%d9%8a%d8%a7",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/الجغرافيا-خامس-السودان-موقع-المعلم-التعليمي-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-031213.jpg"
   },
   {
@@ -213,7 +240,7 @@
    "title": "مادة الرياضيات - الصف الخامس السودان",
    "description": "المنهج السوداني / الصف الخامس السودان",
    "category": "p5",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/%d8%a7%d9%84%d8%b5%d9%81-%d8%a7%d9%84%d8%ae%d8%a7%d9%85%d8%b3-%d8%a7%d9%84%d8%a7%d8%b3%d8%a7%d8%b3%d9%8a/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%b1%d9%8a%d8%a7%d8%b6%d9%8a%d8%a7%d8%aa",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/الرياضيات-خامس-السودان-موقع-المعلم-التعليمي-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-031248.jpg"
   },
   {
@@ -221,7 +248,7 @@
    "title": "مادة العلوم - الصف الخامس السودان",
    "description": "المنهج السوداني / الصف الخامس السودان",
    "category": "p5",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/%d8%a7%d9%84%d8%b5%d9%81-%d8%a7%d9%84%d8%ae%d8%a7%d9%85%d8%b3-%d8%a7%d9%84%d8%a7%d8%b3%d8%a7%d8%b3%d9%8a/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d8%b9%d9%84%d9%88%d9%85",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/العلوم-خامس-السودان-موقع-المعلم-التعليمي-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-031221.jpg"
   },
   {
@@ -229,7 +256,7 @@
    "title": "مادة اللغة الانجليزية - الصف الخامس السودان",
    "description": "المنهج السوداني / الصف الخامس السودان",
    "category": "p5",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/%d8%a7%d9%84%d8%b5%d9%81-%d8%a7%d9%84%d8%ae%d8%a7%d9%85%d8%b3-%d8%a7%d9%84%d8%a7%d8%b3%d8%a7%d8%b3%d9%8a/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d9%84%d8%ba%d8%a9-%d8%a7%d9%84%d8%a7%d9%86%d8%ac%d9%84%d9%8a%d8%b2%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/اللغة-الانجليزية-خامس-السودان-موقع-المعلم-التعليمي-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-031256.jpg"
   },
   {
@@ -237,7 +264,7 @@
    "title": "مادة اللغة العربية - الصف الخامس السودان",
    "description": "المنهج السوداني / الصف الخامس السودان",
    "category": "p5",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/%d8%a7%d9%84%d8%b5%d9%81-%d8%a7%d9%84%d8%ae%d8%a7%d9%85%d8%b3-%d8%a7%d9%84%d8%a7%d8%b3%d8%a7%d8%b3%d9%8a/%d9%85%d8%a7%d8%af%d8%a9-%d8%a7%d9%84%d9%84%d8%ba%d8%a9-%d8%a7%d9%84%d8%b9%d8%b1%d8%a8%d9%8a%d8%a9",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/اللغة-العربية-خامس-السودان-موقع-المعلم-التعليمي-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-031234.jpg"
   },
   {
@@ -245,7 +272,7 @@
    "title": "مادة تكنولوجيا المعلومات والاتصالات - الصف الخامس السودان",
    "description": "المنهج السوداني / الصف الخامس السودان",
    "category": "p5",
-   "url": "https://www.almualm.com/%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a%d8%a9/%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86%d9%8a/%d8%a7%d9%84%d8%b5%d9%81-%d8%a7%d9%84%d8%ae%d8%a7%d9%85%d8%b3-%d8%a7%d9%84%d8%a7%d8%b3%d8%a7%d8%b3%d9%8a/%d9%85%d8%a7%d8%af%d8%a9-%d8%aa%d9%83%d9%86%d9%88%d9%84%d9%88%d8%ac%d9%8a%d8%a7-%d8%a7%d9%84%d9%85%d8%b9%d9%84%d9%88%d9%85%d8%a7%d8%aa-%d9%88%d8%a7%d9%84%d8%a7%d8%aa%d8%b5%d8%a7%d9%84%d8%a7%d8%aa",
+   "url": "https://www.almualm.com/wp-content/uploads/2026/05/تكنولوجيا_المعلومات_والاتصالات-خامس-السودان-موقع-المعلم-التعليمي-1.pdf",
    "imageUrl": "https://www.almualm.com/wp-content/uploads/2026/05/%D9%84%D9%82%D8%B7%D8%A9-%D8%B4%D8%A7%D8%B4%D8%A9-2026-05-07-031206.jpg"
   },
   {

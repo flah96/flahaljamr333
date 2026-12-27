@@ -132,6 +132,15 @@ export function ListingDetailPage() {
               </p>
             ) : null}
 
+            {/* عارض الكتاب داخل الموقع */}
+            {safeHref && /\.pdf($|\?)/i.test(listing.externalUrl) ? (
+              <iframe
+                src={`https://docs.google.com/viewer?embedded=true&url=${encodeURIComponent(safeHref)}`}
+                title={listing.title}
+                className="w-full h-[75vh] rounded border border-[#E2E8F0] bg-white"
+              />
+            ) : null}
+
             {/* أوراق العمل: الصورة كاملة دون قص، والضغط يفتحها بالحجم الأصلي */}
             {allImages.map((img, idx) => (
               <a key={img} href={img} target="_blank" rel="noopener noreferrer" className="block">
